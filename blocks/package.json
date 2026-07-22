@@ -1,0 +1,21 @@
+{
+	"name": "drivo-blocks",
+	"version": "1.0.0",
+	"description": "Drivo Gutenberg blocks",
+	"scripts": {
+		"start": "wp-scripts start gallery/src/index.js --output-path=gallery/build",
+		"start:browser": "wp-scripts start file-browser/src/index.js --output-path=file-browser/build",
+		"build": "wp-scripts build gallery/src/index.js --output-path=gallery/build && wp-scripts build file-browser/src/index.js --output-path=file-browser/build"
+	},
+	"devDependencies": {
+		"@wordpress/scripts": "^30.0.0"
+	},
+	"dependencies": {
+		"@wordpress/blocks": "^13.0.0",
+		"@wordpress/block-editor": "^13.0.0",
+		"@wordpress/components": "^28.0.0",
+		"@wordpress/element": "^6.0.0",
+		"@wordpress/i18n": "^5.0.0",
+		"@wordpress/api-fetch": "^7.0.0"
+	}
+}

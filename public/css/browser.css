@@ -1,0 +1,456 @@
+/**
+ * Drivo File Browser Styles
+ *
+ * List and grid view styles for the frontend file browser.
+ * Colors are exposed as CSS custom properties (--drivo-*) so themes/site
+ * owners can override them. Light is the default. A dark palette applies
+ * automatically when the visitor's OS/browser prefers dark mode; an
+ * explicit signal from the active theme's own light/dark toggle (a class
+ * or data attribute — see below) always takes priority over that guess.
+ */
+
+.drivo-browser-wrap {
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 80px 20px;
+}
+/* Mode warning */
+.drivo-mode-warning {
+	padding: 12px 16px;
+	background: #fffbeb;
+	border: 1px solid #f59e0b;
+	border-radius: 6px;
+	color: #92400e;
+	font-size: 14px;
+	width: 100%;
+	margin: 0 auto;
+	max-width: 840px;
+}
+
+/* Browser container — theme colors, overridable by themes/site owners */
+.drivo-browser {
+	--drivo-bg: #fff;
+	--drivo-bg-subtle: #f9fafb;
+	--drivo-border: #e5e7eb;
+	--drivo-border-subtle: #f3f4f6;
+	--drivo-border-hover: #d1d5db;
+	--drivo-text: #111827;
+	--drivo-text-heading: #374151;
+	--drivo-text-muted: #6b7280;
+	--drivo-text-faint: #9ca3af;
+	--drivo-accent: #3b82f6;
+	--drivo-accent-hover: #2563eb;
+	--drivo-accent-soft: #eff6ff;
+	--drivo-success: #22c55e;
+	--drivo-success-soft: #f0fdf4;
+
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	border: 1px solid var(--drivo-border);
+	border-radius: 8px;
+	overflow: hidden;
+	background: var(--drivo-bg);
+	color: var(--drivo-text);
+}
+
+/* Automatic dark palette when the visitor's OS/browser prefers dark mode */
+@media (prefers-color-scheme: dark) {
+	.drivo-browser {
+		--drivo-bg: #1f2937;
+		--drivo-bg-subtle: #111827;
+		--drivo-border: #374151;
+		--drivo-border-subtle: #374151;
+		--drivo-border-hover: #4b5563;
+		--drivo-text: #f3f4f6;
+		--drivo-text-heading: #e5e7eb;
+		--drivo-text-muted: #9ca3af;
+		--drivo-text-faint: #6b7280;
+		--drivo-accent: #60a5fa;
+		--drivo-accent-hover: #3b82f6;
+		--drivo-accent-soft: #1e3a5f;
+		--drivo-success: #4ade80;
+		--drivo-success-soft: #14532d;
+	}
+}
+
+/*
+ * Dark palette when the active theme's own light/dark toggle signals dark.
+ * `prefers-color-scheme` only follows the OS/browser setting, not a theme's
+ * manual switch, so this covers the class/attribute conventions used by
+ * most WordPress themes, page builders, and dark-mode plugins — matched on
+ * any ancestor element, not just <html>/<body>.
+ */
+[data-theme="dark"] .drivo-browser,
+[data-theme-mode="dark"] .drivo-browser,
+[data-color-scheme="dark"] .drivo-browser,
+[data-bs-theme="dark"] .drivo-browser,
+.dark .drivo-browser,
+.dark-mode .drivo-browser,
+.dark-theme .drivo-browser,
+.theme-dark .drivo-browser,
+.mode-dark .drivo-browser,
+.is-dark .drivo-browser,
+.darkmode .drivo-browser {
+	--drivo-bg: #1f2937;
+	--drivo-bg-subtle: #111827;
+	--drivo-border: #374151;
+	--drivo-border-subtle: #374151;
+	--drivo-border-hover: #4b5563;
+	--drivo-text: #f3f4f6;
+	--drivo-text-heading: #e5e7eb;
+	--drivo-text-muted: #9ca3af;
+	--drivo-text-faint: #6b7280;
+	--drivo-accent: #60a5fa;
+	--drivo-accent-hover: #3b82f6;
+	--drivo-accent-soft: #1e3a5f;
+	--drivo-success: #4ade80;
+	--drivo-success-soft: #14532d;
+}
+
+/*
+ * Explicit light-mode signal from the theme — always wins over the
+ * OS/browser's dark preference, since the theme's own choice (e.g.
+ * data-theme="light") is more specific than a system-level guess.
+ */
+[data-theme="light"] .drivo-browser,
+[data-theme-mode="light"] .drivo-browser,
+[data-color-scheme="light"] .drivo-browser,
+[data-bs-theme="light"] .drivo-browser,
+.light .drivo-browser,
+.light-mode .drivo-browser,
+.light-theme .drivo-browser,
+.theme-light .drivo-browser,
+.mode-light .drivo-browser,
+.is-light .drivo-browser,
+.lightmode .drivo-browser {
+	--drivo-bg: #fff;
+	--drivo-bg-subtle: #f9fafb;
+	--drivo-border: #e5e7eb;
+	--drivo-border-subtle: #f3f4f6;
+	--drivo-border-hover: #d1d5db;
+	--drivo-text: #111827;
+	--drivo-text-heading: #374151;
+	--drivo-text-muted: #6b7280;
+	--drivo-text-faint: #9ca3af;
+	--drivo-accent: #3b82f6;
+	--drivo-accent-hover: #2563eb;
+	--drivo-accent-soft: #eff6ff;
+	--drivo-success: #22c55e;
+	--drivo-success-soft: #f0fdf4;
+}
+
+/* Toolbar */
+.drivo-browser__toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 12px 16px;
+	border-bottom: 1px solid var(--drivo-border);
+	background: var(--drivo-bg-subtle);
+	gap: 12px;
+}
+
+.drivo-browser__search {
+	flex: 1;
+	padding: 8px 12px;
+	border: 1px solid var(--drivo-border);
+	border-radius: 6px;
+	font-size: 13px;
+	color: var(--drivo-text-heading);
+	outline: none;
+	background: var(--drivo-bg);
+}
+
+.drivo-browser__search:focus {
+	border-color: var(--drivo-accent);
+	box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* View toggle */
+.drivo-browser__view-toggle {
+	display: flex;
+	gap: 4px;
+}
+
+.drivo-browser__view-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border: 1px solid var(--drivo-border);
+	border-radius: 6px;
+	background: var(--drivo-bg);
+	color: var(--drivo-text-faint);
+	cursor: pointer;
+	transition: all 0.2s ease;
+}
+
+.drivo-browser__view-btn:hover {
+	color: var(--drivo-text-heading);
+	border-color: var(--drivo-border-hover);
+}
+
+.drivo-browser__view-btn--active {
+	background: var(--drivo-accent);
+	border-color: var(--drivo-accent);
+	color: #fff;
+}
+
+.drivo-browser__view-btn--active:hover {
+	background: var(--drivo-accent-hover);
+	border-color: var(--drivo-accent-hover);
+	color: #fff;
+}
+
+/* View containers */
+.drivo-browser__view {
+	display: none;
+}
+
+.drivo-browser__view--active {
+	display: block !important;
+}
+
+.drivo-browser__grid.drivo-browser__view--active {
+	display: grid !important;
+}
+
+/* List view */
+.drivo-browser__list-header {
+	display: grid;
+	grid-template-columns: 1fr 100px 80px 80px;
+	padding: 10px 16px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--drivo-text-muted);
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	border-bottom: 1px solid var(--drivo-border);
+	background: var(--drivo-bg-subtle);
+}
+
+.drivo-browser__list-row {
+	display: grid;
+	grid-template-columns: 1fr 100px 80px 80px;
+	padding: 10px 16px;
+	align-items: center;
+	border-bottom: 1px solid var(--drivo-border-subtle);
+	transition: background 0.15s ease;
+}
+
+.drivo-browser__list-row:last-child {
+	border-bottom: none;
+}
+
+.drivo-browser__list-row:hover {
+	background: var(--drivo-bg-subtle);
+}
+
+.drivo-browser__list-row.drivo-hidden {
+	display: none;
+}
+
+.drivo-browser__file-name {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 14px;
+	color: var(--drivo-text);
+	font-weight: 500;
+	min-width: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.drivo-browser__file-type,
+.drivo-browser__file-size {
+	font-size: 13px;
+	color: var(--drivo-text-muted);
+}
+
+.drivo-browser__file-actions {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+}
+
+/* Grid view */
+.drivo-browser__grid {
+	/* display: grid; */
+	grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+	align-items: start;
+	gap: 16px;
+	padding: 16px;
+}
+
+.drivo-browser__grid-item {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 16px 12px 12px;
+	border: 1px solid var(--drivo-border);
+	border-radius: 8px;
+	text-align: center;
+	transition: all 0.2s ease;
+	cursor: default;
+}
+
+.drivo-browser__grid-item:hover {
+	border-color: var(--drivo-accent);
+	background: var(--drivo-accent-soft);
+}
+
+.drivo-browser__grid-item.drivo-hidden {
+	display: none;
+}
+
+.drivo-browser__grid-icon {
+	margin-bottom: 10px;
+}
+
+.drivo-browser__grid-icon svg {
+	width: 40px;
+	height: 40px;
+}
+
+.drivo-browser__grid-name {
+	width: 100%;
+	min-width: 0;
+	font-size: 12px;
+	color: var(--drivo-text-heading);
+	font-weight: 500;
+	word-break: normal;
+	overflow-wrap: break-word;
+	margin-bottom: 10px;
+	line-height: 1.4;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.drivo-browser__grid-actions {
+	display: flex;
+	gap: 6px;
+}
+
+/* Action buttons */
+.drivo-browser__btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 6px;
+	text-decoration: none;
+	transition: all 0.2s ease;
+}
+
+.drivo-browser__btn--view {
+	background: var(--drivo-accent-soft);
+	color: var(--drivo-accent);
+}
+
+.drivo-browser__btn--view:hover {
+	background: var(--drivo-accent);
+	color: #fff;
+}
+
+.drivo-browser__btn--download {
+	background: var(--drivo-success-soft);
+	color: var(--drivo-success);
+}
+
+.drivo-browser__btn--download:hover {
+	background: var(--drivo-success);
+	color: #fff;
+}
+
+/* File icon */
+.drivo-file-icon {
+	flex-shrink: 0;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+	.drivo-browser__list-header,
+	.drivo-browser__list-row {
+		grid-template-columns: 1fr 70px;
+	}
+
+	.drivo-browser__file-type,
+	.drivo-browser__file-size {
+		display: none;
+	}
+
+	.drivo-browser__grid {
+		grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+	}
+}
+
+/* Breadcrumb navigation */
+.drivo-browser__breadcrumb {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 10px 16px;
+	border-bottom: 1px solid var(--drivo-border);
+	background: var(--drivo-bg-subtle);
+	flex-wrap: wrap;
+}
+
+.drivo-browser__crumb {
+	font-size: 13px;
+	color: var(--drivo-accent);
+	cursor: pointer;
+}
+
+.drivo-browser__crumb:hover {
+	text-decoration: underline;
+}
+
+.drivo-browser__crumb--active {
+	color: var(--drivo-text-heading);
+	font-weight: 500;
+	cursor: default;
+}
+
+.drivo-browser__crumb--active:hover {
+	text-decoration: none;
+}
+
+.drivo-browser__crumb-sep {
+	font-size: 13px;
+	color: var(--drivo-text-faint);
+}
+
+/* Loading state */
+.drivo-browser__loading {
+	padding: 32px 16px;
+	text-align: center;
+	color: var(--drivo-text-faint);
+	font-size: 14px;
+}
+
+/* Empty state */
+.drivo-browser__empty {
+	padding: 32px 16px;
+	text-align: center;
+	color: var(--drivo-text-faint);
+	font-size: 14px;
+}
+
+/* Image thumbnail in file browser */
+.drivo-file-thumb {
+	width: 40px;
+	height: 40px;
+	object-fit: cover;
+	border-radius: 4px;
+}
+
+.drivo-browser__grid-icon .drivo-file-thumb {
+	width: 80px;
+	height: 80px;
+	border-radius: 4px;
+}

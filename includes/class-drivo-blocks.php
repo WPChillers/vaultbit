@@ -1,0 +1,128 @@
+<?php
+
+/**
+ * Drivo Blocks Class
+ *
+ * Handles registration and server-side rendering of Gutenberg blocks.
+ * Each block is registered using block.json metadata.
+ *
+ * @package Drivo
+ * @since   1.0.0
+ */
+
+// Prevent direct file access
+if (! defined('ABSPATH')) {
+	exit;
+}
+
+class Drivo_Blocks {
+
+	/**
+	 * Single instance of the class.
+	 *
+	 * @var Drivo_Blocks|null
+	 */
+	private static $instance = null;
+
+	/**
+	 * Returns the single instance of the class.
+	 *
+	 * @return Drivo_Blocks
+	 */
+	public static function instance() {
+		if (is_null(self::$instance)) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
+
+	/**
+	 * Constructor.
+	 *
+	 * Registers all block-related WordPress hooks.
+	 */
+	private function __construct() {
+		$this->init_hooks();
+	}
+
+	/**
+	 * Register block hooks.
+	 *
+	 * @return void
+	 */
+	private function init_hooks() {
+		add_action('init', array($this, 'register_blocks'), 20);
+	}
+
+	/**
+	 * Register all Drivo Gutenberg blocks.
+	 *
+	 * Uses block.json metadata for registration.
+	 * Only registers blocks when display mode is set to 'block'.
+	 * Server-side render callback handles frontend output.
+	 *
+	 * @return void
+	 */
+	public function register_blocks() {
+		// Only register blocks if display mode is set to block
+		$mode = get_option('drivo_display_mode', '');
+
+		if ('block' !== $mode) {
+			return;
+		}
+
+		// Gallery block
+		register_block_type(
+			wp_normalize_path(DRIVO_PATH . 'blocks/gallery'),
+			array(
+				'render_callback' => array($this, 'render_gallery_block'),
+			)
+		);
+
+		// File Browser block
+		register_block_type(
+			wp_normalize_path(DRIVO_PATH . 'blocks/file-browser'),
+			array(
+				'render_callback' => array($this, 'render_file_browser_block'),
+			)
+		);
+	}
+
+	/**
+	 * Render the Gallery block on the frontend.
+	 *
+	 * Delegates rendering to the shortcode handler so that
+	 * block output and shortcode output are always in sync.
+	 *
+	 * @param array $attributes Block attributes saved in the editor.
+	 * @return string Rendered HTML output.
+	 */
+	public function render_gallery_block($attributes) {
+		$folder_id = ! empty($attributes['folderId']) ? sanitize_text_field($attributes['folderId']) : '';
+
+		if (empty($folder_id)) {
+			return '';
+		}
+
+		return do_shortcode('[drivo_gallery folder_id="' . esc_attr($folder_id) . '" _from_block="1"]');
+	}
+
+	/**
+	 * Render the File Browser block on the frontend.
+	 *
+	 * Delegates rendering to the shortcode handler so that
+	 * block output and shortcode output are always in sync.
+	 *
+	 * @param array $attributes Block attributes saved in the editor.
+	 * @return string Rendered HTML output.
+	 */
+	public function render_file_browser_block($attributes) {
+		$folder_id = ! empty($attributes['folderId']) ? sanitize_text_field($attributes['folderId']) : '';
+
+		if (empty($folder_id)) {
+			return '';
+		}
+
+		return do_shortcode('[drivo_browser folder_id="' . esc_attr($folder_id) . '" _from_block="1"]');
+	}
+}

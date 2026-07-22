@@ -1,0 +1,34 @@
+# Node dependencies — never commit these
+node_modules/
+admin/app/node_modules/
+blocks/node_modules/
+
+# WordPress scripts build output — generated files, not source
+admin/app/build/
+blocks/gallery/build/
+blocks/file-browser/build/
+
+# Environment and secret files — NEVER commit API keys or credentials
+.env
+.env.local
+.env.*.local
+.mcp.json
+
+# Private dev notes — not shipped in the public repo
+dev-note.md
+resubmit-email.txt
+drivo-*.zip
+
+# OS generated files
+*/.DS_Store
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+
+# PHP error log
+error_log
+php_errorlog
+*.log

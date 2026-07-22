@@ -1,0 +1,34 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "drivo/file-browser",
+	"title": "Drivo File Browser",
+	"icon": "portfolio",
+	"description": "Display Google Drive files and folders as a browsable file browser.",
+	"keywords": [
+		"drivo",
+		"file browser",
+		"google drive",
+		"files"
+	],
+	"textdomain": "chillers-drive-gallery-for-google-drive",
+	"editorScript": "file:./build/index.js",
+	"editorStyle": "file:./build/index.css",
+	"attributes": {
+		"folderId": {
+			"type": "string",
+			"default": ""
+		},
+		"folderName": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		]
+	}
+}

@@ -1,0 +1,36 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "drivo/gallery",
+	"version": "1.1.1",
+	"title": "Drivo Gallery",
+	"category": "media",
+	"icon": "format-gallery",
+	"description": "Display Google Drive images as a gallery.",
+	"keywords": [
+		"drivo",
+		"gallery",
+		"google drive",
+		"images"
+	],
+	"textdomain": "chillers-drive-gallery-for-google-drive",
+	"editorScript": "file:./build/index.js",
+	"editorStyle": "file:./build/index.css",
+	"attributes": {
+		"folderId": {
+			"type": "string",
+			"default": ""
+		},
+		"folderName": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [
+			"wide",
+			"full"
+		]
+	}
+}

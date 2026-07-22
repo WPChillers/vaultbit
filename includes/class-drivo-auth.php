@@ -1,0 +1,552 @@
+<?php
+
+/**
+ * Drivo Authentication Class
+ *
+ * Handles Google OAuth 2.0 flow using user-provided credentials.
+ * User supplies their own Client ID + Secret from Google Cloud Console.
+ * Token exchange happens directly with Google — no middleware.
+ *
+ * @package Drivo
+ * @since   1.0.0
+ */
+
+if (! defined('ABSPATH')) {
+	exit;
+}
+
+class Drivo_Auth {
+
+	/**
+	 * Single instance of the class.
+	 *
+	 * @var Drivo_Auth|null
+	 */
+	private static $instance = null;
+
+	/**
+	 * Google OAuth authorization endpoint.
+	 *
+	 * @var string
+	 */
+	private $auth_endpoint = 'https://accounts.google.com/o/oauth2/v2/auth';
+
+	/**
+	 * Google token exchange endpoint.
+	 *
+	 * @var string
+	 */
+	private $token_endpoint = 'https://oauth2.googleapis.com/token';
+
+	/**
+	 * Google Drive readonly + profile scopes.
+	 *
+	 * @var string
+	 */
+	private $scope = 'https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile';
+
+	/**
+	 * Option key for storing OAuth tokens.
+	 *
+	 * @var string
+	 */
+	private $token_option = 'drivo_google_tokens';
+
+	/**
+	 * Option key for storing user credentials (Client ID + Secret).
+	 *
+	 * @var string
+	 */
+	private $credentials_option = 'drivo_google_credentials';
+
+	/**
+	 * Option key for storing OAuth state nonce.
+	 *
+	 * @var string
+	 */
+	private $state_option = 'drivo_oauth_state';
+
+	/**
+	 * Returns the single instance of the class.
+	 *
+	 * @return Drivo_Auth
+	 */
+	public static function instance() {
+		if (is_null(self::$instance)) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
+
+	/**
+	 * Constructor — register hooks.
+	 */
+	private function __construct() {
+		add_action('admin_init', array($this, 'handle_callback'));
+	}
+
+	// =========================================================================
+	// Credentials — Client ID + Secret
+	// =========================================================================
+
+	/**
+	 * Save user-provided Google Cloud credentials.
+	 *
+	 * @param string $client_id     Google OAuth Client ID.
+	 * @param string $client_secret Google OAuth Client Secret.
+	 * @return void
+	 */
+	public function save_credentials($client_id, $client_secret = null) {
+		$existing = $this->get_credentials();
+
+		$data = array(
+			'client_id'     => sanitize_text_field($client_id),
+			// Keep existing secret if new one not provided
+			'client_secret' => $client_secret
+				? sanitize_text_field($client_secret)
+				: ($existing['client_secret'] ?? ''),
+		);
+
+		update_option($this->credentials_option, $data);
+	}
+
+	/**
+	 * Get saved credentials.
+	 *
+	 * @return array|false Array with client_id and client_secret, or false.
+	 */
+	public function get_credentials() {
+		return get_option($this->credentials_option, false);
+	}
+
+	/**
+	 * Check if credentials have been saved.
+	 *
+	 * @return bool
+	 */
+	public function has_credentials() {
+		$creds = $this->get_credentials();
+		return ! empty($creds['client_id']) && ! empty($creds['client_secret']);
+	}
+
+	/**
+	 * Delete saved credentials.
+	 *
+	 * @return void
+	 */
+	public function delete_credentials() {
+		delete_option($this->credentials_option);
+	}
+
+
+
+	// =========================================================================
+	// OAuth Flow — Auth URL + Callback
+	// =========================================================================
+
+	public function get_auth_url($is_popup = false) {
+		$creds = $this->get_credentials();
+
+		if (! $creds) {
+			return false;
+		}
+
+		// Pass popup flag via state, not redirect URI
+		$state = $this->generate_state($is_popup);
+
+		$params = array(
+			'client_id'     => $creds['client_id'],
+			'redirect_uri'  => $this->get_redirect_uri(), // Always same URI
+			'response_type' => 'code',
+			'scope'         => $this->scope,
+			'access_type'   => 'offline',
+			'state'         => $state,
+		);
+
+		return $this->auth_endpoint . '?' . http_build_query($params);
+	}
+
+	/**
+	 * Generate a secure state nonce for CSRF protection.
+	 * Includes popup flag inside state so redirect URI stays clean.
+	 *
+	 * @param bool $is_popup Whether this is a popup flow.
+	 * @return string Base64 encoded state string.
+	 */
+	private function generate_state($is_popup = false) {
+		$nonce = wp_generate_password(32, false);
+
+		$state_data = array(
+			'nonce'    => $nonce,
+			'is_popup' => $is_popup,
+		);
+
+		update_option($this->state_option, $nonce);
+
+		return base64_encode(json_encode($state_data));
+	}
+
+	/**
+	 * Get the OAuth redirect URI — always the same, no popup flag.
+	 *
+	 * @return string
+	 */
+	public function get_redirect_uri() {
+		return admin_url('admin.php?page=drivo&drivo_oauth=1');
+	}
+
+	/**
+	 * Handle the OAuth callback from Google.
+	 *
+	 * Detects popup vs same-tab flow and responds accordingly.
+	 * Popup flow: outputs HTML that closes the window and reloads opener.
+	 * Same-tab flow: redirects back to Drivo connect page.
+	 *
+	 * @return void
+	 */
+	public function handle_callback() {
+		if (! isset($_GET['drivo_oauth']) || '1' !== $_GET['drivo_oauth']) {
+			return;
+		}
+
+		if (! current_user_can('manage_options')) {
+			return;
+		}
+
+		// Detect popup from state parameter instead of URL parameter
+		$is_popup = false;
+
+		if (isset($_GET['state'])) {
+			$state_raw = sanitize_text_field(wp_unslash($_GET['state']));
+			$decoded   = json_decode(base64_decode($state_raw), true);
+			$is_popup  = ! empty($decoded['is_popup']);
+		}
+
+		// User denied access
+		if (isset($_GET['error'])) {
+			$error = sanitize_text_field(wp_unslash($_GET['error']));
+
+			if ($is_popup) {
+				$this->output_popup_response(array(
+					'type'  => 'drivo_auth_error',
+					'error' => $error,
+				));
+			}
+
+			wp_safe_redirect(admin_url('admin.php?page=drivo&drivo_error=' . urlencode($error)));
+			exit;
+		}
+
+		if (! isset($_GET['code']) || ! isset($_GET['state'])) {
+			if ($is_popup) {
+				$this->output_popup_response(array(
+					'type'  => 'drivo_auth_error',
+					'error' => 'missing_params',
+				));
+			}
+
+			wp_safe_redirect(admin_url('admin.php?page=drivo&drivo_error=missing_params'));
+			exit;
+		}
+
+		$state = sanitize_text_field(wp_unslash($_GET['state']));
+
+		if (! $this->verify_state($state)) {
+			if ($is_popup) {
+				$this->output_popup_response(array(
+					'type'  => 'drivo_auth_error',
+					'error' => 'invalid_state',
+				));
+			}
+
+			wp_safe_redirect(admin_url('admin.php?page=drivo&drivo_error=invalid_state'));
+			exit;
+		}
+
+		$code   = sanitize_text_field(wp_unslash($_GET['code']));
+		$tokens = $this->exchange_code_for_tokens($code);
+
+		if (! $tokens) {
+			if ($is_popup) {
+				$this->output_popup_response(array(
+					'type'  => 'drivo_auth_error',
+					'error' => 'token_exchange_failed',
+				));
+			}
+
+			wp_safe_redirect(admin_url('admin.php?page=drivo&drivo_error=token_exchange_failed'));
+			exit;
+		}
+
+		$this->save_tokens($tokens);
+		delete_option($this->state_option);
+
+		if ($is_popup) {
+			$this->output_popup_response(array(
+				'type' => 'drivo_auth_success',
+			));
+		}
+
+		wp_safe_redirect(admin_url('admin.php?page=drivo&drivo_connected=1'));
+		exit;
+	}
+	/**
+	 * Output a minimal HTML page for popup flow.
+	 * Sends postMessage to opener and closes the popup.
+	 *
+	 * @param array $data Data to send via postMessage.
+	 * @return void
+	 */
+	private function output_popup_response($data) {
+		wp_register_script(
+			'drivo-oauth-popup',
+			DRIVO_URL . 'admin/js/oauth-popup.js',
+			array(),
+			DRIVO_VERSION,
+			true
+		);
+
+		wp_enqueue_script('drivo-oauth-popup');
+
+		wp_add_inline_script(
+			'drivo-oauth-popup',
+			'window.drivoOAuthData = ' . wp_json_encode($data) . ';' .
+			'window.drivoOAuthAdminUrl = ' . wp_json_encode(admin_url()) . ';' .
+			'window.drivoOAuthFallbackUrl = ' . wp_json_encode(admin_url('admin.php?page=drivo')) . ';',
+			'before'
+		);
+?>
+		<!DOCTYPE html>
+		<html>
+
+		<head>
+			<meta charset="utf-8">
+			<title><?php esc_html_e('Drivo', 'chillers-drive-gallery-for-google-drive'); ?></title>
+			<?php wp_print_scripts('drivo-oauth-popup'); ?>
+		</head>
+
+		<body>
+			<p><?php esc_html_e('Connecting... please wait.', 'chillers-drive-gallery-for-google-drive'); ?></p>
+		</body>
+
+		</html>
+<?php
+		exit;
+	}
+
+	/**
+	 * Exchange authorization code for access + refresh tokens.
+	 * Makes a direct POST request to Google's token endpoint.
+	 *
+	 * @param string $code Authorization code from Google.
+	 * @return array|false Token array or false on failure.
+	 */
+	private function exchange_code_for_tokens($code) {
+		$creds = $this->get_credentials();
+
+		if (! $creds) {
+			return false;
+		}
+
+		$response = wp_remote_post(
+			$this->token_endpoint,
+			array(
+				'body'    => array(
+					'code'          => $code,
+					'client_id'     => $creds['client_id'],
+					'client_secret' => $creds['client_secret'],
+					'redirect_uri'  => $this->get_redirect_uri(),
+					'grant_type'    => 'authorization_code',
+				),
+				'timeout' => 15,
+			)
+		);
+
+		if (is_wp_error($response)) {
+			return false;
+		}
+
+		$body = json_decode(wp_remote_retrieve_body($response), true);
+
+		if (empty($body['access_token'])) {
+			return false;
+		}
+
+		return array(
+			'access_token'  => $body['access_token'],
+			'refresh_token' => isset($body['refresh_token']) ? $body['refresh_token'] : '',
+			'expires_in'    => isset($body['expires_in']) ? absint($body['expires_in']) : 3600,
+			'created_at'    => time(),
+		);
+	}
+
+	/**
+	 * Verify the state parameter to prevent CSRF attacks.
+	 *
+	 * @param string $state Base64 encoded state string from Google.
+	 * @return bool
+	 */
+	private function verify_state($state) {
+		$decoded = json_decode(base64_decode($state), true);
+
+		if (! $decoded || ! isset($decoded['nonce'])) {
+			return false;
+		}
+
+		$saved_nonce = get_option($this->state_option);
+
+		if (! $saved_nonce) {
+			return false;
+		}
+
+		return hash_equals($saved_nonce, $decoded['nonce']);
+	}
+
+	// =========================================================================
+	// Token Management
+	// =========================================================================
+
+	/**
+	 * Save tokens to the WordPress options table.
+	 *
+	 * @param array $tokens Token data.
+	 * @return void
+	 */
+	private function save_tokens($tokens) {
+		update_option($this->token_option, $tokens);
+	}
+
+	/**
+	 * Get saved tokens from DB.
+	 *
+	 * @return array|false
+	 */
+	public function get_tokens() {
+		return get_option($this->token_option, false);
+	}
+
+	/**
+	 * Check if Google Drive is connected.
+	 *
+	 * @return bool
+	 */
+	public function is_connected() {
+		$tokens = $this->get_tokens();
+		return ! empty($tokens) && ! empty($tokens['access_token']);
+	}
+
+	/**
+	 * Get a valid access token, refreshing if expired.
+	 *
+	 * @return string|false
+	 */
+	public function get_access_token() {
+		$tokens = $this->get_tokens();
+
+		if (! $tokens) {
+			return false;
+		}
+
+		// Refresh 5 minutes before expiry
+		$expires_at = $tokens['created_at'] + $tokens['expires_in'] - 300;
+
+		if (time() > $expires_at) {
+			return $this->refresh_access_token($tokens['refresh_token']);
+		}
+
+		return $tokens['access_token'];
+	}
+
+	/**
+	 * Refresh the access token directly via Google's token endpoint.
+	 *
+	 * @param string $refresh_token The refresh token.
+	 * @return string|false New access token or false on failure.
+	 */
+	private function refresh_access_token($refresh_token) {
+		if (empty($refresh_token)) {
+			return false;
+		}
+
+		$creds = $this->get_credentials();
+
+		if (! $creds) {
+			return false;
+		}
+
+		$response = wp_remote_post(
+			$this->token_endpoint,
+			array(
+				'body'    => array(
+					'refresh_token' => $refresh_token,
+					'client_id'     => $creds['client_id'],
+					'client_secret' => $creds['client_secret'],
+					'grant_type'    => 'refresh_token',
+				),
+				'timeout' => 15,
+			)
+		);
+
+		if (is_wp_error($response)) {
+			return false;
+		}
+
+		$body = json_decode(wp_remote_retrieve_body($response), true);
+
+		if (empty($body['access_token'])) {
+			return false;
+		}
+
+		// Update stored tokens with new access token
+		$tokens                 = $this->get_tokens();
+		$tokens['access_token'] = $body['access_token'];
+		$tokens['expires_in']   = isset($body['expires_in']) ? absint($body['expires_in']) : 3600;
+		$tokens['created_at']   = time();
+
+		$this->save_tokens($tokens);
+
+		return $body['access_token'];
+	}
+
+	// =========================================================================
+	// Disconnect
+	// =========================================================================
+
+	/**
+	 * Disconnect Google Drive — removes tokens only, keeps credentials.
+	 *
+	 * @return void
+	 */
+	public function disconnect() {
+		delete_option($this->token_option);
+		delete_option($this->state_option);
+	}
+
+	/**
+	 * Full reset — removes tokens AND credentials.
+	 *
+	 * @return void
+	 */
+	public function full_reset() {
+		delete_option($this->token_option);
+		delete_option($this->state_option);
+		delete_option($this->credentials_option);
+	}
+
+	// =========================================================================
+	// Admin Notices
+	// =========================================================================
+
+	/**
+	 * Show connection error notice.
+	 *
+	 * @return void
+	 */
+	public function show_error_notice() {
+		if (! current_user_can('manage_options')) {
+			return;
+		}
+		$error = isset($_GET['drivo_error']) ? sanitize_text_field(wp_unslash($_GET['drivo_error'])) : 'unknown_error';
+		echo '<div class="notice notice-error"><p>' . esc_html__('Drivo: Google authentication failed. Error: ', 'chillers-drive-gallery-for-google-drive') . esc_html($error) . '</p></div>';
+	}
+}
