@@ -1,5 +1,5 @@
 /**
- * Drivo File Browser
+ * VaultBit File Browser
  *
  * Handles folder navigation, list/grid view toggle,
  * file search, and file preview modal.
@@ -10,7 +10,7 @@
 	 * Initialize all browser instances on the page.
 	 */
 	function initBrowsers() {
-		var browsers = document.querySelectorAll('.drivo-browser');
+		var browsers = document.querySelectorAll('.vaultbit-browser');
 		browsers.forEach(function (browser) {
 			initBrowser(browser);
 		});
@@ -32,10 +32,10 @@
 		var history = [{ id: folderId, name: folderName }];
 
 		// View toggle elements
-		var viewBtns = browser.querySelectorAll('.drivo-browser__view-btn');
-		var listView = browser.querySelector('.drivo-browser__list');
-		var gridView = browser.querySelector('.drivo-browser__grid');
-		var searchEl = browser.querySelector('.drivo-browser__search');
+		var viewBtns = browser.querySelectorAll('.vaultbit-browser__view-btn');
+		var listView = browser.querySelector('.vaultbit-browser__list');
+		var gridView = browser.querySelector('.vaultbit-browser__grid');
+		var searchEl = browser.querySelector('.vaultbit-browser__search');
 
 		// Current active view
 		var activeView = 'list';
@@ -59,7 +59,7 @@
 					renderBreadcrumb();
 				})
 				.catch(function (err) {
-					console.error('Drivo: Failed to fetch folder contents', err);
+					console.error('VaultBit: Failed to fetch folder contents', err);
 					showError();
 				});
 		}
@@ -72,7 +72,7 @@
 		 */
 		function renderContents(folders, files) {
 			// Clear existing content (keep header)
-			var listHeader = listView.querySelector('.drivo-browser__list-header');
+			var listHeader = listView.querySelector('.vaultbit-browser__list-header');
 			listView.innerHTML = '';
 			if (listHeader) {
 				listView.appendChild(listHeader);
@@ -94,7 +94,7 @@
 			// Show empty state
 			if (folders.length === 0 && files.length === 0) {
 				var empty = document.createElement('div');
-				empty.className = 'drivo-browser__empty';
+				empty.className = 'vaultbit-browser__empty';
 				empty.textContent = 'This folder is empty.';
 				listView.appendChild(empty);
 				gridView.appendChild(empty.cloneNode(true));
@@ -110,7 +110,7 @@
 		 */
 		function createListRow(item, isFolder) {
 			var row = document.createElement('div');
-			row.className = 'drivo-browser__list-row';
+			row.className = 'vaultbit-browser__list-row';
 			row.setAttribute('data-name', (item.name || '').toLowerCase());
 
 			var icon = getFileIcon(item, isFolder, rootId);
@@ -119,15 +119,15 @@
 			var actions = isFolder ? '' : getFileActions(item);
 
 			row.innerHTML =
-				'<span class="drivo-browser__file-name">' + icon + escHtml(item.name) + '</span>' +
-				'<span class="drivo-browser__file-type">' + type + '</span>' +
-				'<span class="drivo-browser__file-size">' + size + '</span>' +
-				'<span class="drivo-browser__file-actions">' + actions + '</span>';
+				'<span class="vaultbit-browser__file-name">' + icon + escHtml(item.name) + '</span>' +
+				'<span class="vaultbit-browser__file-type">' + type + '</span>' +
+				'<span class="vaultbit-browser__file-size">' + size + '</span>' +
+				'<span class="vaultbit-browser__file-actions">' + actions + '</span>';
 
 			// Folder click — navigate inside
 			if (isFolder) {
-				row.querySelector('.drivo-browser__file-name').style.cursor = 'pointer';
-				row.querySelector('.drivo-browser__file-name').addEventListener('click', function () {
+				row.querySelector('.vaultbit-browser__file-name').style.cursor = 'pointer';
+				row.querySelector('.vaultbit-browser__file-name').addEventListener('click', function () {
 					navigateTo(item.id, item.name);
 				});
 			}
@@ -144,22 +144,22 @@
 		 */
 		function createGridItem(item, isFolder) {
 			var el = document.createElement('div');
-			el.className = 'drivo-browser__grid-item';
+			el.className = 'vaultbit-browser__grid-item';
 			el.setAttribute('data-name', (item.name || '').toLowerCase());
 
 			var icon = getFileIcon(item, isFolder, rootId);
 			var actions = isFolder ? '' : getFileActions(item);
 
 			el.innerHTML =
-				'<div class="drivo-browser__grid-icon">' + icon + '</div>' +
-				'<div class="drivo-browser__grid-name">' + escHtml(item.name) + '</div>' +
-				'<div class="drivo-browser__grid-actions">' + actions + '</div>';
+				'<div class="vaultbit-browser__grid-icon">' + icon + '</div>' +
+				'<div class="vaultbit-browser__grid-name">' + escHtml(item.name) + '</div>' +
+				'<div class="vaultbit-browser__grid-actions">' + actions + '</div>';
 
 			// Folder click — navigate inside
 			if (isFolder) {
 				el.style.cursor = 'pointer';
 				el.addEventListener('click', function (e) {
-					if (!e.target.closest('.drivo-browser__btn')) {
+					if (!e.target.closest('.vaultbit-browser__btn')) {
 						navigateTo(item.id, item.name);
 					}
 				});
@@ -177,17 +177,17 @@
 		function getFileActions(file) {
 			var actions = '';
 			var viewUrl = file.webViewLink || '';
-			var restUrl = window.drivoData ? window.drivoData.restUrl : '';
+			var restUrl = window.vaultbitData ? window.vaultbitData.restUrl : '';
 			var dlUrl = file.id ? restUrl + 'drive/download?id=' + file.id + '&name=' + encodeURIComponent(file.name) + '&root_id=' + encodeURIComponent(rootId) : '';
 
 			if (viewUrl) {
-				actions += '<a href="' + viewUrl + '" target="_blank" rel="noopener" class="drivo-browser__btn drivo-browser__btn--view" title="Open">' +
+				actions += '<a href="' + viewUrl + '" target="_blank" rel="noopener" class="vaultbit-browser__btn vaultbit-browser__btn--view" title="Open">' +
 					'<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>' +
 					'</a>';
 			}
 
 			if (dlUrl) {
-				actions += '<a href="' + dlUrl + '" class="drivo-browser__btn drivo-browser__btn--download" title="Download">' +
+				actions += '<a href="' + dlUrl + '" class="vaultbit-browser__btn vaultbit-browser__btn--download" title="Download">' +
 					'<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>' +
 					'</a>';
 			}
@@ -210,14 +210,14 @@
 		 * Render breadcrumb navigation.
 		 */
 		function renderBreadcrumb() {
-			var breadcrumb = browser.querySelector('.drivo-browser__breadcrumb');
+			var breadcrumb = browser.querySelector('.vaultbit-browser__breadcrumb');
 			breadcrumb.innerHTML = '';
 
 			history.forEach(function (item, index) {
 				var isLast = index === history.length - 1;
 
 				var crumb = document.createElement('span');
-				crumb.className = 'drivo-browser__crumb' + (isLast ? ' drivo-browser__crumb--active' : '');
+				crumb.className = 'vaultbit-browser__crumb' + (isLast ? ' vaultbit-browser__crumb--active' : '');
 				crumb.textContent = item.name;
 
 				if (!isLast) {
@@ -234,7 +234,7 @@
 				// Add separator
 				if (!isLast) {
 					var sep = document.createElement('span');
-					sep.className = 'drivo-browser__crumb-sep';
+					sep.className = 'vaultbit-browser__crumb-sep';
 					sep.textContent = '›';
 					breadcrumb.appendChild(sep);
 				}
@@ -245,19 +245,19 @@
 		 * Show loading state.
 		 */
 		function showLoading() {
-			var listHeader = listView.querySelector('.drivo-browser__list-header');
-			listView.innerHTML = '<div class="drivo-browser__loading">Loading...</div>';
+			var listHeader = listView.querySelector('.vaultbit-browser__list-header');
+			listView.innerHTML = '<div class="vaultbit-browser__loading">Loading...</div>';
 			if (listHeader) {
 				listView.insertBefore(listHeader, listView.firstChild);
 			}
-			gridView.innerHTML = '<div class="drivo-browser__loading">Loading...</div>';
+			gridView.innerHTML = '<div class="vaultbit-browser__loading">Loading...</div>';
 		}
 
 		/**
 		 * Show error state.
 		 */
 		function showError() {
-			listView.innerHTML = '<div class="drivo-browser__empty">Failed to load files. Please try again.</div>';
+			listView.innerHTML = '<div class="vaultbit-browser__empty">Failed to load files. Please try again.</div>';
 			gridView.innerHTML = '';
 		}
 
@@ -268,18 +268,18 @@
 				activeView = view;
 
 				viewBtns.forEach(function (b) {
-					b.classList.remove('drivo-browser__view-btn--active');
+					b.classList.remove('vaultbit-browser__view-btn--active');
 				});
-				btn.classList.add('drivo-browser__view-btn--active');
+				btn.classList.add('vaultbit-browser__view-btn--active');
 				// Save selected view to localStorage
-				localStorage.setItem('drivo_browser_view', view);
+				localStorage.setItem('vaultbit_browser_view', view);
 
 				if (view === 'list') {
-					listView.classList.add('drivo-browser__view--active');
-					gridView.classList.remove('drivo-browser__view--active');
+					listView.classList.add('vaultbit-browser__view--active');
+					gridView.classList.remove('vaultbit-browser__view--active');
 				} else {
-					gridView.classList.add('drivo-browser__view--active');
-					listView.classList.remove('drivo-browser__view--active');
+					gridView.classList.add('vaultbit-browser__view--active');
+					listView.classList.remove('vaultbit-browser__view--active');
 				}
 			});
 		});
@@ -293,18 +293,18 @@
 				items.forEach(function (item) {
 					var name = item.getAttribute('data-name');
 					if (name.indexOf(query) !== -1) {
-						item.classList.remove('drivo-hidden');
+						item.classList.remove('vaultbit-hidden');
 					} else {
-						item.classList.add('drivo-hidden');
+						item.classList.add('vaultbit-hidden');
 					}
 				});
 			});
 		}
 
 		// Restore saved view from localStorage
-		var savedView = localStorage.getItem('drivo_browser_view');
+		var savedView = localStorage.getItem('vaultbit_browser_view');
 		if (savedView) {
-			var savedBtn = browser.querySelector('.drivo-browser__view-btn[data-view="' + savedView + '"]');
+			var savedBtn = browser.querySelector('.vaultbit-browser__view-btn[data-view="' + savedView + '"]');
 			if (savedBtn) {
 				savedBtn.click();
 			}
@@ -334,9 +334,9 @@
 
 		// Show a real thumbnail whenever Drive has generated one
 		if (!isFolder && item.thumbnailLink && fileId && rootId) {
-			var restBase = window.drivoData ? window.drivoData.restUrl : '';
+			var restBase = window.vaultbitData ? window.vaultbitData.restUrl : '';
 			var thumbUrl = restBase + 'drive/image?id=' + fileId + '&size=200&root_id=' + encodeURIComponent(rootId);
-			return '<img src="' + thumbUrl + '" alt="" class="drivo-file-thumb" loading="lazy" />';
+			return '<img src="' + thumbUrl + '" alt="" class="vaultbit-file-thumb" loading="lazy" />';
 		}
 
 		if (isFolder) {
@@ -359,7 +359,7 @@
 			path = '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>';
 		}
 
-		return '<svg class="drivo-file-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="2">' + path + '</svg>';
+		return '<svg class="vaultbit-file-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="2">' + path + '</svg>';
 	}
 
 

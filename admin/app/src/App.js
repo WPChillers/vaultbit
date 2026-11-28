@@ -1,5 +1,5 @@
 /**
- * Drivo Admin App
+ * VaultBit Admin App
  *
  * Main app component. Conditionally shows tabs based on display mode.
  * - block mode: only Connect tab visible
@@ -15,10 +15,10 @@ import FileBrowser from './pages/FileBrowser';
 
 const App = () => {
 	const [activePage, setActivePage] = useState('connect');
-	const [displayMode, setDisplayMode] = useState(drivoAdminData.displayMode || '');
+	const [displayMode, setDisplayMode] = useState(vaultbitAdminData.displayMode || '');
 
 	return (
-		<div className="drv-min-h-screen drv-bg-gray-50">
+		<div className="vaultbit-admin drv-min-h-screen drv-bg-gray-50">
 			<Header
 				activePage={activePage}
 				onNavigate={setActivePage}

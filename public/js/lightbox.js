@@ -1,5 +1,5 @@
 /**
- * Drivo Lightbox
+ * VaultBit Lightbox
  *
  * A simple, dependency-free lightbox for the gallery.
  * Supports keyboard navigation and click-to-close.
@@ -18,19 +18,19 @@
 	 */
 	function createLightbox() {
 		lightboxEl = document.createElement('div');
-		lightboxEl.className = 'drivo-lightbox';
+		lightboxEl.className = 'vaultbit-lightbox';
 		lightboxEl.innerHTML = [
-			'<button class="drivo-lightbox__close" aria-label="Close">&times;</button>',
-			'<button class="drivo-lightbox__prev" aria-label="Previous">&#8249;</button>',
-			'<img class="drivo-lightbox__img" src="" alt="" />',
-			'<button class="drivo-lightbox__next" aria-label="Next">&#8250;</button>',
-			'<div class="drivo-lightbox__caption"></div>',
+			'<button class="vaultbit-lightbox__close" aria-label="Close">&times;</button>',
+			'<button class="vaultbit-lightbox__prev" aria-label="Previous">&#8249;</button>',
+			'<img class="vaultbit-lightbox__img" src="" alt="" />',
+			'<button class="vaultbit-lightbox__next" aria-label="Next">&#8250;</button>',
+			'<div class="vaultbit-lightbox__caption"></div>',
 		].join('');
 
 		document.body.appendChild(lightboxEl);
 
-		imgEl = lightboxEl.querySelector('.drivo-lightbox__img');
-		captionEl = lightboxEl.querySelector('.drivo-lightbox__caption');
+		imgEl = lightboxEl.querySelector('.vaultbit-lightbox__img');
+		captionEl = lightboxEl.querySelector('.vaultbit-lightbox__caption');
 
 		// Close on overlay click
 		lightboxEl.addEventListener('click', function (e) {
@@ -40,15 +40,15 @@
 		});
 
 		// Close button
-		lightboxEl.querySelector('.drivo-lightbox__close').addEventListener('click', closeLightbox);
+		lightboxEl.querySelector('.vaultbit-lightbox__close').addEventListener('click', closeLightbox);
 
 		// Navigation buttons
-		lightboxEl.querySelector('.drivo-lightbox__prev').addEventListener('click', showPrev);
-		lightboxEl.querySelector('.drivo-lightbox__next').addEventListener('click', showNext);
+		lightboxEl.querySelector('.vaultbit-lightbox__prev').addEventListener('click', showPrev);
+		lightboxEl.querySelector('.vaultbit-lightbox__next').addEventListener('click', showNext);
 
 		// Keyboard navigation
 		document.addEventListener('keydown', function (e) {
-			if (!lightboxEl.classList.contains('drivo-lightbox--active')) {
+			if (!lightboxEl.classList.contains('vaultbit-lightbox--active')) {
 				return;
 			}
 			if (e.key === 'ArrowLeft') { showPrev(); }
@@ -69,7 +69,7 @@
 
 		showImage(currentIndex);
 
-		lightboxEl.classList.add('drivo-lightbox--active');
+		lightboxEl.classList.add('vaultbit-lightbox--active');
 		document.body.style.overflow = 'hidden';
 	}
 
@@ -77,7 +77,7 @@
 	 * Close the lightbox.
 	 */
 	function closeLightbox() {
-		lightboxEl.classList.remove('drivo-lightbox--active');
+		lightboxEl.classList.remove('vaultbit-lightbox--active');
 		document.body.style.overflow = '';
 	}
 
@@ -124,7 +124,7 @@
 	}
 
 	// Expose to global scope so gallery.js can use it
-	window.DrivoLightbox = {
+	window.VaultBitLightbox = {
 		init: createLightbox,
 		open: openLightbox,
 	};

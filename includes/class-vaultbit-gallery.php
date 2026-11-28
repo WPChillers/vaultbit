@@ -1,14 +1,14 @@
 <?php
 
 /**
- * Drivo Gallery Class
+ * VaultBit Gallery Class
  *
  * Handles the gallery shortcode and block rendering.
  * Fetches images from Google Drive and outputs HTML gallery.
  *
- * Shortcode usage: [drivo_gallery folder_id="FOLDER_ID"]
+ * Shortcode usage: [vaultbit_gallery folder_id="FOLDER_ID"]
  *
- * @package Drivo
+ * @package VaultBit
  * @since   1.0.0
  */
 
@@ -17,19 +17,19 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
-class Drivo_Gallery {
+class VaultBit_Gallery {
 
 	/**
 	 * Single instance of the class.
 	 *
-	 * @var Drivo_Gallery|null
+	 * @var VaultBit_Gallery|null
 	 */
 	private static $instance = null;
 
 	/**
 	 * Returns the single instance of the class.
 	 *
-	 * @return Drivo_Gallery
+	 * @return VaultBit_Gallery
 	 */
 	public static function instance() {
 		if (is_null(self::$instance)) {
@@ -51,7 +51,7 @@ class Drivo_Gallery {
 	 * @return void
 	 */
 	private function init_hooks() {
-		add_shortcode('drivo_gallery', array($this, 'render_shortcode'));
+		add_shortcode('vaultbit_gallery', array($this, 'render_shortcode'));
 		add_action('wp_enqueue_scripts', array($this, 'enqueue_assets'));
 	}
 
@@ -75,23 +75,23 @@ class Drivo_Gallery {
 				'_from_block' => '',
 			),
 			$atts,
-			'drivo_gallery'
+			'vaultbit_gallery'
 		);
 
 		// Show warning if block mode is active (skip if called from block renderer)
-		if (get_option('drivo_display_mode') === 'block' && empty($atts['_from_block'])) {
-			return '<div class="drivo-mode-warning">⚠️ ' . esc_html(__('This shortcode is disabled because Drivo is set to Block mode. Please use the Drivo Gallery block instead, or switch to Shortcode mode in Drivo settings.', 'chillers-drive-gallery-for-google-drive')) . '</div>';
+		if (get_option('vaultbit_display_mode') === 'block' && empty($atts['_from_block'])) {
+			return '<div class="vaultbit-mode-warning">⚠️ ' . esc_html(__('This shortcode is disabled because VaultBit is set to Block mode. Please use the VaultBit Gallery block instead, or switch to Shortcode mode in VaultBit settings.', 'vaultbit')) . '</div>';
 		}
 
 		if (empty($atts['folder_id'])) {
-			return $this->render_error(__('Please provide a folder_id attribute.', 'chillers-drive-gallery-for-google-drive'));
+			return $this->render_error(__('Please provide a folder_id attribute.', 'vaultbit'));
 		}
 
-		if (! Drivo_Auth::instance()->is_connected()) {
-			return $this->render_error(__('Google Drive is not connected.', 'chillers-drive-gallery-for-google-drive'));
+		if (! VaultBit_Auth::instance()->is_connected()) {
+			return $this->render_error(__('Google Drive is not connected.', 'vaultbit'));
 		}
 
-		$images = Drivo_Drive::instance()->get_images(
+		$images = VaultBit_Drive::instance()->get_images(
 			sanitize_text_field($atts['folder_id']),
 			absint($atts['limit'])
 		);
@@ -101,7 +101,7 @@ class Drivo_Gallery {
 		}
 
 		if (empty($images)) {
-			return $this->render_error(__('No images found in this folder.', 'chillers-drive-gallery-for-google-drive'));
+			return $this->render_error(__('No images found in this folder.', 'vaultbit'));
 		}
 
 		return $this->render_gallery($images, $atts);
@@ -115,12 +115,12 @@ class Drivo_Gallery {
 	 * @return string HTML output.
 	 */
 	private function render_gallery($images, $atts) {
-		$gallery_id = 'drivo-gallery-' . wp_unique_id();
+		$gallery_id = 'vaultbit-gallery-' . wp_unique_id();
 
 		ob_start();
 
-		echo '<div class="drivo-gallery-wrap">';
-		echo '<div id="' . esc_attr($gallery_id) . '" class="drivo-gallery" data-columns="' . esc_attr($atts['columns']) . '">';
+		echo '<div class="vaultbit-gallery-wrap">';
+		echo '<div id="' . esc_attr($gallery_id) . '" class="vaultbit-gallery" data-columns="' . esc_attr($atts['columns']) . '">';
 
 		foreach ($images as $image) {
 			$file_id = isset($image['id']) ? $image['id'] : '';
@@ -137,7 +137,7 @@ class Drivo_Gallery {
 					'size'      => 400,
 					'folder_id' => $folder_id,
 				),
-				rest_url('drivo/v1/drive/image')
+				rest_url('vaultbit/v1/drive/image')
 			);
 			$full_url  = add_query_arg(
 				array(
@@ -145,12 +145,12 @@ class Drivo_Gallery {
 					'size'      => 1600,
 					'folder_id' => $folder_id,
 				),
-				rest_url('drivo/v1/drive/image')
+				rest_url('vaultbit/v1/drive/image')
 			);
 
-			echo '<div class="drivo-gallery__item">';
-			echo '<a href="' . esc_url($full_url) . '" class="drivo-gallery__link" data-lightbox="' . esc_attr($gallery_id) . '" data-title="' . esc_attr($image['name']) . '">';
-			echo '<img src="' . esc_url($thumb_url) . '" alt="' . esc_attr($image['name']) . '" class="drivo-gallery__img" loading="lazy" />';
+			echo '<div class="vaultbit-gallery__item">';
+			echo '<a href="' . esc_url($full_url) . '" class="vaultbit-gallery__link" data-lightbox="' . esc_attr($gallery_id) . '" data-title="' . esc_attr($image['name']) . '">';
+			echo '<img src="' . esc_url($thumb_url) . '" alt="' . esc_attr($image['name']) . '" class="vaultbit-gallery__img" loading="lazy" />';
 			echo '</a>';
 			echo '</div>';
 		}
@@ -168,43 +168,43 @@ class Drivo_Gallery {
 	 * @return string HTML output.
 	 */
 	private function render_error($message) {
-		return '<div class="drivo-error">' . esc_html($message) . '</div>';
+		return '<div class="vaultbit-error">' . esc_html($message) . '</div>';
 	}
 
 	/**
 	 * Enqueue frontend scripts and styles.
 	 *
-	 * Only loads on pages containing the drivo_gallery shortcode.
+	 * Only loads on pages containing the vaultbit_gallery shortcode.
 	 *
 	 * @return void
 	 */
 	public function enqueue_assets() {
 		global $post;
 
-		if (! is_a($post, 'WP_Post') || ! has_shortcode($post->post_content, 'drivo_gallery')) {
+		if (! is_a($post, 'WP_Post') || ! has_shortcode($post->post_content, 'vaultbit_gallery')) {
 			return;
 		}
 
 		wp_enqueue_style(
-			'drivo-gallery',
-			DRIVO_URL . 'public/css/gallery.css',
+			'vaultbit-gallery',
+			VAULTBIT_URL . 'public/css/gallery.css',
 			array(),
-			DRIVO_VERSION
+			VAULTBIT_VERSION
 		);
 
 		wp_enqueue_script(
-			'drivo-lightbox',
-			DRIVO_URL . 'public/js/lightbox.js',
+			'vaultbit-lightbox',
+			VAULTBIT_URL . 'public/js/lightbox.js',
 			array(),
-			DRIVO_VERSION,
+			VAULTBIT_VERSION,
 			true
 		);
 
 		wp_enqueue_script(
-			'drivo-gallery',
-			DRIVO_URL . 'public/js/gallery.js',
-			array('drivo-lightbox'),
-			DRIVO_VERSION,
+			'vaultbit-gallery',
+			VAULTBIT_URL . 'public/js/gallery.js',
+			array('vaultbit-lightbox'),
+			VAULTBIT_VERSION,
 			true
 		);
 	}

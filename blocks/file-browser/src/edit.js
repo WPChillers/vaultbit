@@ -1,5 +1,5 @@
 /**
- * Drivo File Browser Block — Edit
+ * VaultBit File Browser Block — Edit
  *
  * Handles the block editor UI:
  * - If no folder selected: shows FolderBrowser to pick a folder
@@ -72,7 +72,7 @@ function FileIcon({ item, size = 24 }) {
 	if (item.thumbnailLink) {
 		return (
 			<img
-				src={`${wpApiSettings.root}drivo/v1/drive/image?id=${item.id}&size=100`}
+				src={`${wpApiSettings.root}vaultbit/v1/drive/image?id=${item.id}&size=100`}
 				alt=""
 				loading="lazy"
 				style={{ width: size, height: size, objectFit: 'cover', borderRadius: '4px' }}
@@ -101,7 +101,7 @@ export default function Edit({ attributes, setAttributes }) {
 	 * Load view preference from WordPress user meta.
 	 */
 	useEffect(() => {
-		apiFetch({ path: '/drivo/v1/user/preferences' })
+		apiFetch({ path: '/vaultbit/v1/user/preferences' })
 			.then((data) => {
 				if (data.folder_browser_view) {
 					setView(data.folder_browser_view);
@@ -119,7 +119,7 @@ export default function Edit({ attributes, setAttributes }) {
 		setLoading(true);
 
 		apiFetch({
-			path: `/drivo/v1/drive/contents?folder_id=${folderId}`,
+			path: `/vaultbit/v1/drive/contents?folder_id=${folderId}`,
 		})
 			.then((res) => {
 				const folders = (res.folders || []).map(item => ({ ...item, type: 'folder' }));
@@ -151,10 +151,10 @@ export default function Edit({ attributes, setAttributes }) {
 	if (!folderId || browsing) {
 		return (
 			<div {...blockProps}>
-				<div className="drivo-block-header">
-					📂 Drivo File Browser
+				<div className="vaultbit-block-header">
+					📂 VaultBit File Browser
 				</div>
-				<div className="drivo-block-browser-wrap">
+				<div className="vaultbit-block-browser-wrap">
 					<FolderBrowser
 						onSelect={handleFolderSelect}
 						selected={folderId}
@@ -168,12 +168,12 @@ export default function Edit({ attributes, setAttributes }) {
 	// ─── Folder selected — show live preview ─────────────────────────────────
 	return (
 		<div {...blockProps}>
-			<div className="drivo-block-preview">
+			<div className="vaultbit-block-preview">
 
 				{ /* Header */}
-				<div className="drivo-block-preview__header">
-					<span className="drivo-block-preview__folder-name">
-						📂 Drivo File Browser &nbsp;/&nbsp; 📁 {folderName}
+				<div className="vaultbit-block-preview__header">
+					<span className="vaultbit-block-preview__folder-name">
+						📂 VaultBit File Browser &nbsp;/&nbsp; 📁 {folderName}
 					</span>
 					<Button
 						variant="tertiary"
@@ -185,7 +185,7 @@ export default function Edit({ attributes, setAttributes }) {
 
 				{ /* Loading state */}
 				{loading && (
-					<div className="drivo-block-preview__loading">
+					<div className="vaultbit-block-preview__loading">
 						<Spinner />
 					</div>
 				)}
@@ -193,36 +193,36 @@ export default function Edit({ attributes, setAttributes }) {
 				{ /* File list — grid or list based on user preference */}
 				{!loading && contents.length > 0 && (
 					view === 'grid' ? (
-						<div className="drivo-block-preview__grid">
+						<div className="vaultbit-block-preview__grid">
 							{contents.map((item) => (
 								<div
 									key={item.id}
-									className="drivo-block-preview__grid-item"
+									className="vaultbit-block-preview__grid-item"
 								>
-									<span className="drivo-block-preview__file-icon">
+									<span className="vaultbit-block-preview__file-icon">
 										<FileIcon item={item} size={28} />
 									</span>
-									<span className="drivo-block-preview__file-name">
+									<span className="vaultbit-block-preview__file-name">
 										{item.name}
 									</span>
 								</div>
 							))}
 						</div>
 					) : (
-						<div className="drivo-block-preview__file-list">
+						<div className="vaultbit-block-preview__file-list">
 							{contents.map((item) => (
 								<div
 									key={item.id}
-									className="drivo-block-preview__file-item"
+									className="vaultbit-block-preview__file-item"
 								>
-									<span className="drivo-block-preview__file-icon">
+									<span className="vaultbit-block-preview__file-icon">
 										<FileIcon item={item} size={16} />
 									</span>
-									<span className="drivo-block-preview__file-name">
+									<span className="vaultbit-block-preview__file-name">
 										{item.name}
 									</span>
 									{item.size && (
-										<span className="drivo-block-preview__file-size">
+										<span className="vaultbit-block-preview__file-size">
 											{formatFileSize(item.size)}
 										</span>
 									)}
@@ -234,7 +234,7 @@ export default function Edit({ attributes, setAttributes }) {
 
 				{ /* Empty state */}
 				{!loading && contents.length === 0 && (
-					<div className="drivo-block-preview__empty">
+					<div className="vaultbit-block-preview__empty">
 						No files found in this folder.
 					</div>
 				)}

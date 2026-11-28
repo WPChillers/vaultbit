@@ -1,17 +1,17 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "drivo/file-browser",
-	"title": "Drivo File Browser",
+	"name": "vaultbit/file-browser",
+	"title": "VaultBit File Browser",
 	"icon": "portfolio",
 	"description": "Display Google Drive files and folders as a browsable file browser.",
 	"keywords": [
-		"drivo",
+		"vaultbit",
 		"file browser",
 		"google drive",
 		"files"
 	],
-	"textdomain": "chillers-drive-gallery-for-google-drive",
+	"textdomain": "vaultbit",
 	"editorScript": "file:./build/index.js",
 	"editorStyle": "file:./build/index.css",
 	"attributes": {

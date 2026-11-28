@@ -1,5 +1,5 @@
 /**
- * Drivo File Browser Block — Editor Styles
+ * VaultBit File Browser Block — Editor Styles
  *
  * Styles for the block editor UI only.
  * Not loaded on the frontend.
@@ -7,7 +7,7 @@
 
 // ─── Folder Browser ───────────────────────────────────────────────────────────
 
-.drivo-folder-browser {
+.vaultbit-folder-browser {
 	border: 1px solid #e5e7eb;
 	border-radius: 8px;
 	overflow: hidden;
@@ -262,14 +262,14 @@
 
 // ─── Block Preview ────────────────────────────────────────────────────────────
 
-.drivo-block-browser-wrap {
+.vaultbit-block-browser-wrap {
 	padding: 16px;
 	background: #fff;
 	border: 1px dashed #e5e7eb;
 	border-radius: 0 0 8px 8px;
 }
 
-.drivo-block-preview {
+.vaultbit-block-preview {
 	border: 1px solid #e5e7eb;
 	border-radius: 8px;
 	overflow: hidden;
@@ -345,32 +345,32 @@
 	}
 }
 
-.drivo-block-title {
+.vaultbit-block-title {
 	font-size: 13px;
 	font-weight: 600;
 	color: #374151;
 	margin-bottom: 12px;
 }
 
-.drivo-block-preview__title {
+.vaultbit-block-preview__title {
 	font-size: 13px;
 	font-weight: 600;
 	color: #374151;
 	margin-right: auto;
 }
 
-.drivo-block-preview__grid {
+.vaultbit-block-preview__grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
 	gap: 8px;
 	padding: 8px;
 }
 
-.drivo-block-preview__grid {
+.vaultbit-block-preview__grid {
 	align-items: start;
 }
 
-.drivo-block-preview__grid-item {
+.vaultbit-block-preview__grid-item {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
@@ -379,7 +379,7 @@
 	border-radius: 6px;
 	background: #f9fafb;
 
-	.drivo-block-preview__file-name {
+	.vaultbit-block-preview__file-name {
 		width: 100%;
 		min-width: 0;
 		font-size: 11px;

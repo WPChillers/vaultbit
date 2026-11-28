@@ -1,8 +1,8 @@
 /**
- * Drivo File Browser Block — Folder Browser Component
+ * VaultBit File Browser Block — Folder Browser Component
  *
  * Adapted from the admin app FolderBrowser for use inside the block editor.
- * Uses @wordpress/api-fetch instead of drivoAdminData for REST API calls.
+ * Uses @wordpress/api-fetch instead of vaultbitAdminData for REST API calls.
  * Shows folders and files side by side.
  * Click to navigate into folder and select it.
  *
@@ -32,7 +32,7 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 
 	const loadUserPreferences = async () => {
 		try {
-			const data = await apiFetch({ path: '/drivo/v1/user/preferences' });
+			const data = await apiFetch({ path: '/vaultbit/v1/user/preferences' });
 			if (data.file_browser_block_view) {
 				setView(data.file_browser_block_view);
 			}
@@ -43,7 +43,7 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 		setView(newView);
 		try {
 			await apiFetch({
-				path: '/drivo/v1/user/preferences',
+				path: '/vaultbit/v1/user/preferences',
 				method: 'POST',
 				data: { file_browser_block_view: newView },
 			});
@@ -58,13 +58,13 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 
 		try {
 			const foldersData = await apiFetch({
-				path: `/drivo/v1/drive/folders?parent_id=${encodeURIComponent(parentId)}`,
+				path: `/vaultbit/v1/drive/folders?parent_id=${encodeURIComponent(parentId)}`,
 			});
 			setFolders(foldersData.folders || []);
 
 			try {
 				const contentsData = await apiFetch({
-					path: `/drivo/v1/drive/contents?folder_id=${encodeURIComponent(parentId)}`,
+					path: `/vaultbit/v1/drive/contents?folder_id=${encodeURIComponent(parentId)}`,
 				});
 				const filesOnly = (contentsData.files || []).filter(
 					item => item.mimeType !== 'application/vnd.google-apps.folder'
@@ -132,16 +132,16 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 	const isEmpty = !isLoading && !error && folders.length === 0 && files.length === 0;
 
 	return (
-		<div className="drivo-folder-browser">
-			<div className="drivo-folder-browser__header">
-				<div className="drivo-folder-browser__breadcrumb">
+		<div className="vaultbit-folder-browser">
+			<div className="vaultbit-folder-browser__header">
+				<div className="vaultbit-folder-browser__breadcrumb">
 					{history.map((crumb, index) => (
-						<span key={index} className="drivo-folder-browser__crumb">
-							{index > 0 && <span className="drivo-folder-browser__crumb-sep">›</span>}
+						<span key={index} className="vaultbit-folder-browser__crumb">
+							{index > 0 && <span className="vaultbit-folder-browser__crumb-sep">›</span>}
 							{index === history.length - 1 ? (
-								<span className="drivo-folder-browser__crumb-current">{crumb.name}</span>
+								<span className="vaultbit-folder-browser__crumb-current">{crumb.name}</span>
 							) : (
-								<button onClick={() => navigateToCrumb(index)} className="drivo-folder-browser__crumb-btn">
+								<button onClick={() => navigateToCrumb(index)} className="vaultbit-folder-browser__crumb-btn">
 									{crumb.name}
 								</button>
 							)}
@@ -149,15 +149,15 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 					))}
 				</div>
 
-				<div className="drivo-folder-browser__actions">
-					<div className="drivo-folder-browser__view-toggle">
-						<button onClick={() => saveViewPreference('grid')} className={`drivo-folder-browser__view-btn ${view === 'grid' ? 'is-active' : ''}`} title="Grid view">
+				<div className="vaultbit-folder-browser__actions">
+					<div className="vaultbit-folder-browser__view-toggle">
+						<button onClick={() => saveViewPreference('grid')} className={`vaultbit-folder-browser__view-btn ${view === 'grid' ? 'is-active' : ''}`} title="Grid view">
 							<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
 								<rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
 								<rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" />
 							</svg>
 						</button>
-						<button onClick={() => saveViewPreference('list')} className={`drivo-folder-browser__view-btn ${view === 'list' ? 'is-active' : ''}`} title="List view">
+						<button onClick={() => saveViewPreference('list')} className={`vaultbit-folder-browser__view-btn ${view === 'list' ? 'is-active' : ''}`} title="List view">
 							<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
 								<line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" />
 								<line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" />
@@ -166,16 +166,16 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 						</button>
 					</div>
 					{onCancel && (
-						<button onClick={onCancel} className="drivo-folder-browser__cancel-btn">Cancel</button>
+						<button onClick={onCancel} className="vaultbit-folder-browser__cancel-btn">Cancel</button>
 					)}
 				</div>
 			</div>
 
-			<div className="drivo-folder-browser__content">
-				{isLoading && <div className="drivo-folder-browser__state"><span>Loading...</span></div>}
-				{error && <div className="drivo-folder-browser__state is-error">{error}</div>}
+			<div className="vaultbit-folder-browser__content">
+				{isLoading && <div className="vaultbit-folder-browser__state"><span>Loading...</span></div>}
+				{error && <div className="vaultbit-folder-browser__state is-error">{error}</div>}
 				{isEmpty && (
-					<div className="drivo-folder-browser__state">
+					<div className="vaultbit-folder-browser__state">
 						<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
 							<path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" fill="#9ca3af" />
 							<rect x="2" y="8" width="20" height="12" rx="2" fill="#e5e7eb" />
@@ -187,27 +187,27 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 				{!isLoading && !error && (folders.length > 0 || files.length > 0) && (
 					<>
 						{view === 'grid' ? (
-							<div className="drivo-folder-browser__grid">
+							<div className="vaultbit-folder-browser__grid">
 								{folders.map((folder) => (
 									<div
 										key={folder.id}
-										className={`drivo-folder-browser__grid-item ${selected === folder.id ? 'is-selected' : ''}`}
+										className={`vaultbit-folder-browser__grid-item ${selected === folder.id ? 'is-selected' : ''}`}
 										onClick={() => navigateTo(folder)}
 									>
-										<div className="drivo-folder-browser__icon-wrap">
+										<div className="vaultbit-folder-browser__icon-wrap">
 											<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24">
 												<path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" fill="#d97706" />
 												<rect x="2" y="8" width="20" height="12" rx="2" fill="#fbbf24" />
 											</svg>
-											{selected === folder.id && <span className="drivo-folder-browser__check-badge">✓</span>}
+											{selected === folder.id && <span className="vaultbit-folder-browser__check-badge">✓</span>}
 										</div>
-										<span className="drivo-folder-browser__item-name">{folder.name}</span>
+										<span className="vaultbit-folder-browser__item-name">{folder.name}</span>
 									</div>
 								))}
 								{files.map((file) => {
 									const iconInfo = getFileIconInfo(file.mimeType);
 									return (
-										<div key={file.id} className="drivo-folder-browser__grid-item is-file">
+										<div key={file.id} className="vaultbit-folder-browser__grid-item is-file">
 											{file.thumbnailLink ? (
 												<img src={file.thumbnailLink} alt={file.name} style={{ width: '36px', height: '36px', objectFit: 'cover', borderRadius: '4px' }} referrerPolicy="no-referrer" />
 											) : (
@@ -215,31 +215,31 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 													{iconInfo.icon}
 												</svg>
 											)}
-											<span className="drivo-folder-browser__item-name">{file.name}</span>
+											<span className="vaultbit-folder-browser__item-name">{file.name}</span>
 										</div>
 									);
 								})}
 							</div>
 						) : (
-							<div className="drivo-folder-browser__list">
+							<div className="vaultbit-folder-browser__list">
 								{folders.map((folder) => (
 									<div
 										key={folder.id}
-										className={`drivo-folder-browser__list-item ${selected === folder.id ? 'is-selected' : ''}`}
+										className={`vaultbit-folder-browser__list-item ${selected === folder.id ? 'is-selected' : ''}`}
 										onClick={() => navigateTo(folder)}
 									>
 										<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24">
 											<path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" fill="#d97706" />
 											<rect x="2" y="8" width="20" height="12" rx="2" fill="#fbbf24" />
 										</svg>
-										<span className="drivo-folder-browser__item-name">{folder.name}</span>
-										{selected === folder.id && <span className="drivo-folder-browser__item-check">✓ Selected</span>}
+										<span className="vaultbit-folder-browser__item-name">{folder.name}</span>
+										{selected === folder.id && <span className="vaultbit-folder-browser__item-check">✓ Selected</span>}
 									</div>
 								))}
 								{files.map((file) => {
 									const iconInfo = getFileIconInfo(file.mimeType);
 									return (
-										<div key={file.id} className="drivo-folder-browser__list-item is-file">
+										<div key={file.id} className="vaultbit-folder-browser__list-item is-file">
 											{file.thumbnailLink ? (
 												<img src={file.thumbnailLink} alt={file.name} style={{ width: '18px', height: '18px', objectFit: 'cover', borderRadius: '2px' }} referrerPolicy="no-referrer" />
 											) : (
@@ -247,7 +247,7 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 													{iconInfo.icon}
 												</svg>
 											)}
-											<span className="drivo-folder-browser__item-name">{file.name}</span>
+											<span className="vaultbit-folder-browser__item-name">{file.name}</span>
 										</div>
 									);
 								})}
@@ -257,7 +257,7 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 				)}
 			</div>
 
-			<div className="drivo-folder-browser__footer">
+			<div className="vaultbit-folder-browser__footer">
 				<span>Click to open folder</span>
 			</div>
 		</div>

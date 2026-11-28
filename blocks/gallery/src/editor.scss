@@ -1,5 +1,5 @@
 /**
- * Drivo Gallery Block — Editor Styles
+ * VaultBit Gallery Block — Editor Styles
  *
  * Styles for the block editor UI only.
  * Not loaded on the frontend.
@@ -7,7 +7,7 @@
 
 // ─── Folder Browser ───────────────────────────────────────────────────────────
 
-.drivo-folder-browser {
+.vaultbit-folder-browser {
 	border: 1px solid #e5e7eb;
 	border-radius: 8px;
 	overflow: hidden;
@@ -261,14 +261,14 @@
 
 // ─── Block Preview ────────────────────────────────────────────────────────────
 
-.drivo-block-browser-wrap {
+.vaultbit-block-browser-wrap {
 	padding: 16px;
 	background: #fff;
 	border: 1px dashed #e5e7eb;
 	border-radius: 0 0 8px 8px;
 }
 
-.drivo-block-preview {
+.vaultbit-block-preview {
 	border: 1px solid #e5e7eb;
 	border-radius: 8px;
 	overflow: hidden;
@@ -326,7 +326,7 @@
 	}
 }
 
-.drivo-block-header {
+.vaultbit-block-header {
 	display: flex;
 	align-items: center;
 	padding: 10px 14px;
@@ -340,7 +340,7 @@
 	gap: 6px;
 }
 
-.drivo-block-confirm {
+.vaultbit-block-confirm {
 	margin-top: 12px;
 	text-align: right;
 

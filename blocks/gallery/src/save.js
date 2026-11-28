@@ -1,5 +1,5 @@
 /**
- * Drivo Gallery Block — Save
+ * VaultBit Gallery Block — Save
  *
  * Returns null because the block is rendered server-side via shortcode.
  * The actual output is handled by PHP using the saved attributes.
@@ -12,7 +12,7 @@ export default function save({ attributes }) {
 
 	return (
 		<div {...useBlockProps.save()}>
-			{folderId && `[drivo_gallery folder_id="${folderId}"]`}
+			{folderId && `[vaultbit_gallery folder_id="${folderId}"]`}
 		</div>
 	);
 }

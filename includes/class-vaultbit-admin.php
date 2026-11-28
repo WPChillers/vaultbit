@@ -1,13 +1,13 @@
 <?php
 
 /**
- * Drivo Admin Class
+ * VaultBit Admin Class
  *
  * Handles everything related to the WordPress admin area.
  * Registers the admin menu, enqueues assets for the React settings UI,
  * and sets up the REST API namespace for admin communication.
  *
- * @package Drivo
+ * @package VaultBit
  * @since   1.0.0
  */
 
@@ -16,12 +16,12 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
-class Drivo_Admin {
+class VaultBit_Admin {
 
 	/**
 	 * Single instance of the class.
 	 *
-	 * @var Drivo_Admin|null
+	 * @var VaultBit_Admin|null
 	 */
 	private static $instance = null;
 
@@ -30,12 +30,12 @@ class Drivo_Admin {
 	 *
 	 * @var string
 	 */
-	private $menu_slug = 'drivo';
+	private $menu_slug = 'vaultbit';
 
 	/**
 	 * Returns the single instance of the class.
 	 *
-	 * @return Drivo_Admin
+	 * @return VaultBit_Admin
 	 */
 	public static function instance() {
 		if (is_null(self::$instance)) {
@@ -66,7 +66,7 @@ class Drivo_Admin {
 		add_action('admin_enqueue_scripts', array($this, 'enqueue_deactivate_modal'));
 
 		add_filter(
-			'plugin_action_links_' . DRIVO_BASENAME,
+			'plugin_action_links_' . VAULTBIT_BASENAME,
 			array($this, 'add_settings_link')
 		);
 	}
@@ -78,8 +78,8 @@ class Drivo_Admin {
 	 */
 	public function register_menu() {
 		add_menu_page(
-			__('Drivo', 'chillers-drive-gallery-for-google-drive'),
-			__('Drivo', 'chillers-drive-gallery-for-google-drive'),
+			__('VaultBit', 'vaultbit'),
+			__('VaultBit', 'vaultbit'),
 			'manage_options',
 			$this->menu_slug,
 			array($this, 'render_app'),
@@ -94,7 +94,7 @@ class Drivo_Admin {
 	 * @return void
 	 */
 	public function render_app() {
-		echo '<div id="drivo-admin-app"></div>';
+		echo '<div id="vaultbit-admin-app"></div>';
 	}
 
 	/**
@@ -108,8 +108,8 @@ class Drivo_Admin {
 			return;
 		}
 
-		$build_path = DRIVO_PATH . 'admin/app/build/';
-		$build_url  = DRIVO_URL . 'admin/app/build/';
+		$build_path = VAULTBIT_PATH . 'admin/app/build/';
+		$build_url  = VAULTBIT_URL . 'admin/app/build/';
 
 		if (! file_exists($build_path . 'index.js')) {
 			return;
@@ -118,7 +118,7 @@ class Drivo_Admin {
 		$asset_file = include $build_path . 'index.asset.php';
 
 		wp_enqueue_script(
-			'drivo-admin-app',
+			'vaultbit-admin-app',
 			$build_url . 'index.js',
 			$asset_file['dependencies'],
 			$asset_file['version'],
@@ -126,29 +126,29 @@ class Drivo_Admin {
 		);
 
 		wp_enqueue_style(
-			'drivo-admin-tailwind',
+			'vaultbit-admin-tailwind',
 			$build_url . 'index.css',
 			array(),
 			$asset_file['version']
 		);
 
 		wp_enqueue_style(
-			'drivo-admin-app',
+			'vaultbit-admin-app',
 			$build_url . 'style-index.css',
-			array('drivo-admin-tailwind'),
+			array('vaultbit-admin-tailwind'),
 			$asset_file['version']
 		);
 
 		wp_localize_script(
-			'drivo-admin-app',
-			'drivoAdminData',
+			'vaultbit-admin-app',
+			'vaultbitAdminData',
 			array(
 				'ajaxUrl'     => admin_url('admin-ajax.php'),
-				'restUrl'     => rest_url('drivo/v1/'),
+				'restUrl'     => rest_url('vaultbit/v1/'),
 				'nonce'       => wp_create_nonce('wp_rest'),
-				'version'     => DRIVO_VERSION,
-				'pluginUrl'   => DRIVO_URL,
-				'displayMode' => get_option('drivo_display_mode', ''),
+				'version'     => VAULTBIT_VERSION,
+				'pluginUrl'   => VAULTBIT_URL,
+				'displayMode' => get_option('vaultbit_display_mode', ''),
 			)
 		);
 	}
@@ -165,20 +165,20 @@ class Drivo_Admin {
 		}
 
 		wp_enqueue_script(
-			'drivo-deactivate-modal',
-			DRIVO_URL . 'admin/js/deactivate-modal.js',
+			'vaultbit-deactivate-modal',
+			VAULTBIT_URL . 'admin/js/deactivate-modal.js',
 			array('jquery'),
-			DRIVO_VERSION,
+			VAULTBIT_VERSION,
 			true
 		);
 
 		wp_localize_script(
-			'drivo-deactivate-modal',
-			'drivoDeactivate',
+			'vaultbit-deactivate-modal',
+			'vaultbitDeactivate',
 			array(
-				'restUrl'  => rest_url('drivo/v1/'),
+				'restUrl'  => rest_url('vaultbit/v1/'),
 				'nonce'    => wp_create_nonce('wp_rest'),
-				'pluginId' => DRIVO_BASENAME,
+				'pluginId' => VAULTBIT_BASENAME,
 			)
 		);
 	}
@@ -194,7 +194,7 @@ class Drivo_Admin {
 		$settings_link = sprintf(
 			'<a href="%s">%s</a>',
 			admin_url('admin.php?page=' . $this->menu_slug),
-			__('Settings', 'chillers-drive-gallery-for-google-drive')
+			__('Settings', 'vaultbit')
 		);
 
 		array_unshift($links, $settings_link);
@@ -203,7 +203,7 @@ class Drivo_Admin {
 		if (isset($links['deactivate'])) {
 			$links['deactivate'] = str_replace(
 				'<a ',
-				'<a id="drivo-deactivate-link" ',
+				'<a id="vaultbit-deactivate-link" ',
 				$links['deactivate']
 			);
 		}

@@ -1,7 +1,7 @@
 {
-	"name": "drivo-admin-app",
+	"name": "vaultbit-admin-app",
 	"version": "1.0.0",
-	"description": "Drivo admin settings UI built with React and @wordpress/scripts",
+	"description": "VaultBit admin settings UI built with React and @wordpress/scripts",
 	"scripts": {
 		"start": "wp-scripts start src/index.js --output-path=build",
 		"build": "wp-scripts build src/index.js --output-path=build"

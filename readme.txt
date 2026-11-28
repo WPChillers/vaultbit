@@ -1,4 +1,4 @@
-=== Drivo ===
+=== VaultBit ===
 Contributors: wpchillers
 Tags: google drive, file manager, gallery, file browser, google drive gallery
 Requires at least: 6.0
@@ -12,13 +12,13 @@ Connect your Google Drive to WordPress. Display files, folders, and images as ga
 
 == Description ==
 
-Drivo is a WordPress plugin that connects your Google Drive account to your WordPress site. Once connected, you can display your Drive files and folders as beautiful image galleries or interactive file browsers — without any coding.
+VaultBit is a WordPress plugin that connects your Google Drive account to your WordPress site. Once connected, you can display your Drive files and folders as beautiful image galleries or interactive file browsers — without any coding.
 
-Drivo uses your own Google Cloud credentials — your Client ID and Client Secret stay on your server. No third-party middleware is involved. Everything happens directly between your WordPress site and Google.
+VaultBit uses your own Google Cloud credentials — your Client ID and Client Secret stay on your server. No third-party middleware is involved. Everything happens directly between your WordPress site and Google.
 
 **How it works:**
 1. Create a free Google Cloud project and get your Client ID & Secret (our step-by-step guide makes this easy)
-2. Enter your credentials in the Drivo Connect page
+2. Enter your credentials in the VaultBit Connect page
 3. Connect your Google Drive with one click
 4. Choose a folder and display it on any page using a Gutenberg block or shortcode
 
@@ -28,14 +28,14 @@ Drivo uses your own Google Cloud credentials — your Client ID and Client Secre
 * File Browser — browse and download files from a Drive folder
 * Gutenberg Block — Gallery block for the block editor
 * Gutenberg Block — File Browser block for the block editor
-* Shortcode support — `[drivo_gallery]` and `[drivo_browser]`
+* Shortcode support — `[vaultbit_gallery]` and `[vaultbit_browser]`
 * Grid and List view toggle
 * Secure image proxy — serves Drive images without exposing private URLs
 * Popup OAuth flow — connect without leaving the admin page
 * Disconnect Only or Full Reset options
 
 **Privacy & Security:**
-Drivo uses Google OAuth 2.0 with your own Google Cloud credentials. Your Client ID and Client Secret are stored securely in your own WordPress database — they never leave your server. No third-party services are involved in the authentication process.
+VaultBit uses Google OAuth 2.0 with your own Google Cloud credentials. Your Client ID and Client Secret are stored securely in your own WordPress database — they never leave your server. No third-party services are involved in the authentication process.
 
 == External services ==
 
@@ -52,7 +52,7 @@ Terms of Service: https://policies.google.com/terms
 Privacy Policy: https://policies.google.com/privacy
 
 **Google User Info API** (googleapis.com/oauth2/v3/userinfo)
-Used to display the connected Google account name, email, and profile picture on the Drivo Connect page in the WordPress admin. Data sent: OAuth access token (in the Authorization header). Sent when: viewing the Connect page while Google Drive is connected.
+Used to display the connected Google account name, email, and profile picture on the VaultBit Connect page in the WordPress admin. Data sent: OAuth access token (in the Authorization header). Sent when: viewing the Connect page while Google Drive is connected.
 Terms of Service: https://policies.google.com/terms
 Privacy Policy: https://policies.google.com/privacy
 
@@ -66,36 +66,36 @@ Human-readable source code for all compiled JavaScript and CSS is included in th
 * `blocks/gallery/src/` — Gallery Gutenberg block (compiled to `blocks/gallery/build/`)
 * `blocks/file-browser/src/` — File Browser Gutenberg block (compiled to `blocks/file-browser/build/`)
 
-Public repository: https://github.com/wpchillers/drivo
+Public repository: https://github.com/wpchillers/vaultbit
 
 **Building from source:**
 
 Admin app — run from the `admin/app` directory:
 `npm install` then `npm run build`
 
-Gutenberg blocks — run from the `blocks` directory:
+Gutenberg blocks — run from the plugin root directory:
 `npm install` then `npm run build`
 
 Both use `@wordpress/scripts` (webpack). Run `npm run start` for development with hot reload.
 
 == Installation ==
 
-1. Upload the `drivo` folder to the `/wp-content/plugins/` directory, or install directly from the WordPress plugin repository.
+1. Upload the `vaultbit` folder to the `/wp-content/plugins/` directory, or install directly from the WordPress plugin repository.
 2. Activate the plugin through the **Plugins** menu in WordPress.
-3. Go to **Drivo** in the WordPress admin menu.
+3. Go to **VaultBit** in the WordPress admin menu.
 4. Follow the Connect page instructions to set up your Google Cloud credentials.
 5. Click **Connect Google Drive** to authorize with your Google Account.
 6. Choose your display mode (Block or Shortcode).
-7. Add the Drivo Gallery or File Browser block to any page, or use the shortcodes.
+7. Add the VaultBit Gallery or File Browser block to any page, or use the shortcodes.
 
 == Frequently Asked Questions ==
 
-= Why is the plugin called "Drivo"? =
+= Why is the plugin called "VaultBit"? =
 
-"Drivo" is an original, invented name — not an abbreviation of "Drive" or "Google Drive." It was chosen as a distinct brand identity for this WordPress plugin. The plugin clearly describes its purpose in its full name and description ("Connect Google Drive to WordPress") and does not claim affiliation with Google. Google Drive is referenced only to describe the integration, which is standard practice for third-party connector plugins.
+"VaultBit" is an original, invented name — not an abbreviation of "Drive" or "Google Drive." It was chosen as a distinct brand identity for this WordPress plugin. The plugin clearly describes its purpose in its full name and description ("Connect Google Drive to WordPress") and does not claim affiliation with Google. Google Drive is referenced only to describe the integration, which is standard practice for third-party connector plugins.
 
 = Is my Google account data safe? =
-Yes. Drivo uses your own Google Cloud credentials — your Client ID and Client Secret are stored only in your WordPress database and never leave your server. No third-party services are involved in authentication. Drivo only requests read-only access to your Drive files.
+Yes. VaultBit uses your own Google Cloud credentials — your Client ID and Client Secret are stored only in your WordPress database and never leave your server. No third-party services are involved in authentication. VaultBit only requests read-only access to your Drive files.
 
 = Do I need a Google Cloud account? =
 Yes, you need a free Google Cloud account to create your OAuth credentials. Our step-by-step setup guide walks you through the entire process in about 10 minutes.
@@ -104,17 +104,17 @@ Yes, you need a free Google Cloud account to create your OAuth credentials. Our 
 No. Only the WordPress site administrator needs to connect a Google account. Visitors can view galleries and browse files without any Google login.
 
 = What display modes are available? =
-Drivo supports two display modes — Block mode (Gutenberg blocks) and Shortcode mode. You can choose your preferred mode from the Connect page.
+VaultBit supports two display modes — Block mode (Gutenberg blocks) and Shortcode mode. You can choose your preferred mode from the Connect page.
 
 = What are the available shortcodes? =
-* Gallery: `[drivo_gallery folder_id="YOUR_FOLDER_ID"]`
-* File Browser: `[drivo_browser folder_id="YOUR_FOLDER_ID"]`
+* Gallery: `[vaultbit_gallery folder_id="YOUR_FOLDER_ID"]`
+* File Browser: `[vaultbit_browser folder_id="YOUR_FOLDER_ID"]`
 
-= Does Drivo store my Drive files on my server? =
+= Does VaultBit store my Drive files on my server? =
 No. Files are accessed in real time from Google Drive and served through a secure proxy. Nothing is stored on your server.
 
-= Which external services does Drivo use? =
-Drivo connects only to Google's official APIs. See the **External services** section above for full details including terms of service and privacy policy links.
+= Which external services does VaultBit use? =
+VaultBit connects only to Google's official APIs. See the **External services** section above for full details including terms of service and privacy policy links.
 
 == Screenshots ==
 
@@ -161,4 +161,4 @@ Security and compliance improvements for WordPress.org guidelines. Recommended u
 Architecture update — you will need to set up your own Google Cloud credentials after updating. See the Connect page for instructions.
 
 = 1.0.0 =
-Initial release of Drivo.
+Initial release of VaultBit.

@@ -1,8 +1,6 @@
 # Node dependencies — never commit these
 node_modules/
 admin/app/node_modules/
-blocks/node_modules/
-
 # WordPress scripts build output — generated files, not source
 admin/app/build/
 blocks/gallery/build/
@@ -17,7 +15,8 @@ blocks/file-browser/build/
 # Private dev notes — not shipped in the public repo
 dev-note.md
 resubmit-email.txt
-drivo-*.zip
+vaultbit-*.zip
+resource
 
 # OS generated files
 */.DS_Store

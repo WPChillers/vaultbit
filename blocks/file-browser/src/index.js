@@ -1,5 +1,5 @@
 /**
- * Drivo File Browser Block — Entry Point
+ * VaultBit File Browser Block — Entry Point
  *
  * Registers the block with WordPress using metadata from block.json.
  */

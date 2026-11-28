@@ -1,5 +1,5 @@
 /**
- * Drivo Gallery Block — Entry Point
+ * VaultBit Gallery Block — Entry Point
  *
  * Registers the block with WordPress using metadata from block.json.
  */

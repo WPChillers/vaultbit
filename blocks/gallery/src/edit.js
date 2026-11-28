@@ -1,5 +1,5 @@
 /**
- * Drivo Gallery Block — Edit
+ * VaultBit Gallery Block — Edit
  *
  * Handles the block editor UI:
  * - If no folder selected: shows FolderBrowser to pick a folder
@@ -30,7 +30,7 @@ export default function Edit({ attributes, setAttributes }) {
 		setLoading(true);
 
 		apiFetch({
-			path: `/drivo/v1/drive/images?folder_id=${folderId}`,
+			path: `/vaultbit/v1/drive/images?folder_id=${folderId}`,
 		})
 			.then((res) => {
 				setImages(res.images || []);
@@ -62,10 +62,10 @@ export default function Edit({ attributes, setAttributes }) {
 	if (!folderId || browsing) {
 		return (
 			<div {...blockProps}>
-				<div className="drivo-block-header">
-					📷 Drivo Gallery
+				<div className="vaultbit-block-header">
+					📷 VaultBit Gallery
 				</div>
-				<div className="drivo-block-browser-wrap">
+				<div className="vaultbit-block-browser-wrap">
 					<FolderBrowser
 						onSelect={handleFolderSelect}
 						selected={folderId}
@@ -79,11 +79,11 @@ export default function Edit({ attributes, setAttributes }) {
 	// ─── Folder selected — show live preview ─────────────────────────────────
 	return (
 		<div {...blockProps}>
-			<div className="drivo-block-preview">
+			<div className="vaultbit-block-preview">
 				{ /* Header */}
-				<div className="drivo-block-preview__header">
-					<span className="drivo-block-preview__folder-name">
-						📷 Drivo Gallery &nbsp;/&nbsp; 📁 {folderName}
+				<div className="vaultbit-block-preview__header">
+					<span className="vaultbit-block-preview__folder-name">
+						📷 VaultBit Gallery &nbsp;/&nbsp; 📁 {folderName}
 					</span>
 					<Button
 						variant="tertiary"
@@ -97,21 +97,21 @@ export default function Edit({ attributes, setAttributes }) {
 
 				{ /* Loading state */}
 				{loading && (
-					<div className="drivo-block-preview__loading">
+					<div className="vaultbit-block-preview__loading">
 						<Spinner />
 					</div>
 				)}
 
 				{ /* Image grid */}
 				{!loading && images.length > 0 && (
-					<div className="drivo-block-preview__grid">
+					<div className="vaultbit-block-preview__grid">
 						{images.map((image) => (
 							<div
 								key={image.id}
-								className="drivo-block-preview__item"
+								className="vaultbit-block-preview__item"
 							>
 								<img
-									src={`${wpApiSettings.root}drivo/v1/drive/image?id=${image.id}&size=small`}
+									src={`${wpApiSettings.root}vaultbit/v1/drive/image?id=${image.id}&size=small`}
 									alt={image.name}
 									loading="lazy"
 								/>
@@ -122,7 +122,7 @@ export default function Edit({ attributes, setAttributes }) {
 
 				{ /* Empty state */}
 				{!loading && images.length === 0 && (
-					<div className="drivo-block-preview__empty">
+					<div className="vaultbit-block-preview__empty">
 						No images found in this folder.
 					</div>
 				)}

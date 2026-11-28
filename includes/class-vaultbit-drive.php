@@ -1,13 +1,13 @@
 <?php
 
 /**
- * Drivo Google Drive Class
+ * VaultBit Google Drive Class
  *
  * Handles all communication with the Google Drive API.
  * Fetches files, folders, and thumbnails.
  * Used by Gallery, File Browser, and other modules.
  *
- * @package Drivo
+ * @package VaultBit
  * @since   1.0.0
  */
 
@@ -16,12 +16,12 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
-class Drivo_Drive {
+class VaultBit_Drive {
 
 	/**
 	 * Single instance of the class.
 	 *
-	 * @var Drivo_Drive|null
+	 * @var VaultBit_Drive|null
 	 */
 	private static $instance = null;
 
@@ -35,7 +35,7 @@ class Drivo_Drive {
 	/**
 	 * Returns the single instance of the class.
 	 *
-	 * @return Drivo_Drive
+	 * @return VaultBit_Drive
 	 */
 	public static function instance() {
 		if (is_null(self::$instance)) {
@@ -65,7 +65,7 @@ class Drivo_Drive {
 		$access_token = $this->get_access_token();
 
 		if (! $access_token) {
-			return new WP_Error('drivo_not_connected', __('Google Drive is not connected.', 'chillers-drive-gallery-for-google-drive'));
+			return new WP_Error('vaultbit_not_connected', __('Google Drive is not connected.', 'vaultbit'));
 		}
 
 		// Sanitize folder ID before using in query
@@ -107,8 +107,8 @@ class Drivo_Drive {
 
 		// Handle API errors
 		if (isset($body['error'])) {
-			$message = isset($body['error']['message']) ? $body['error']['message'] : __('Google Drive API error.', 'chillers-drive-gallery-for-google-drive');
-			return new WP_Error('drivo_api_error', $message);
+			$message = isset($body['error']['message']) ? $body['error']['message'] : __('Google Drive API error.', 'vaultbit');
+			return new WP_Error('vaultbit_api_error', $message);
 		}
 
 		return isset($body['files']) ? $body['files'] : array();
@@ -140,7 +140,7 @@ class Drivo_Drive {
 		$access_token = $this->get_access_token();
 
 		if (! $access_token) {
-			return new WP_Error('drivo_not_connected', __('Google Drive is not connected.', 'chillers-drive-gallery-for-google-drive'));
+			return new WP_Error('vaultbit_not_connected', __('Google Drive is not connected.', 'vaultbit'));
 		}
 
 		// Sanitize parent ID before using in query
@@ -177,8 +177,8 @@ class Drivo_Drive {
 		$body = json_decode(wp_remote_retrieve_body($response), true);
 
 		if (isset($body['error'])) {
-			$message = isset($body['error']['message']) ? $body['error']['message'] : __('Google Drive API error.', 'chillers-drive-gallery-for-google-drive');
-			return new WP_Error('drivo_api_error', $message);
+			$message = isset($body['error']['message']) ? $body['error']['message'] : __('Google Drive API error.', 'vaultbit');
+			return new WP_Error('vaultbit_api_error', $message);
 		}
 
 		return isset($body['files']) ? $body['files'] : array();
@@ -194,7 +194,7 @@ class Drivo_Drive {
 		$access_token = $this->get_access_token();
 
 		if (! $access_token) {
-			return new WP_Error('drivo_not_connected', __('Google Drive is not connected.', 'chillers-drive-gallery-for-google-drive'));
+			return new WP_Error('vaultbit_not_connected', __('Google Drive is not connected.', 'vaultbit'));
 		}
 
 		// Sanitize file ID
@@ -223,8 +223,8 @@ class Drivo_Drive {
 		$body = json_decode(wp_remote_retrieve_body($response), true);
 
 		if (isset($body['error'])) {
-			$message = isset($body['error']['message']) ? $body['error']['message'] : __('Google Drive API error.', 'chillers-drive-gallery-for-google-drive');
-			return new WP_Error('drivo_api_error', $message);
+			$message = isset($body['error']['message']) ? $body['error']['message'] : __('Google Drive API error.', 'vaultbit');
+			return new WP_Error('vaultbit_api_error', $message);
 		}
 
 		return $body;
@@ -233,12 +233,12 @@ class Drivo_Drive {
 	/**
 	 * Get a valid access token.
 	 *
-	 * Delegates to Drivo_Auth to get a fresh token,
+	 * Delegates to VaultBit_Auth to get a fresh token,
 	 * refreshing automatically if expired.
 	 *
 	 * @return string|false
 	 */
 	private function get_access_token() {
-		return Drivo_Auth::instance()->get_access_token();
+		return VaultBit_Auth::instance()->get_access_token();
 	}
 }

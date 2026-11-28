@@ -1,5 +1,5 @@
 /**
- * Drivo Deactivate Modal
+ * VaultBit Deactivate Modal
  *
  * Intercepts the deactivate link on the plugins page.
  * Shows a modal asking what to do before deactivating.
@@ -9,7 +9,7 @@
 
 	// Modal HTML
 	var modalHtml = `
-		<div id="drivo-deactivate-overlay" style="
+		<div id="vaultbit-deactivate-overlay" style="
 			position: fixed;
 			inset: 0;
 			background: rgba(0,0,0,0.5);
@@ -31,7 +31,7 @@
 				<div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
 					<span style="font-size:22px;">⚠️</span>
 					<h3 style="margin:0; font-size:16px; font-weight:600; color:#1a1a1a;">
-						Before you deactivate Drivo
+						Before you deactivate VaultBit
 					</h3>
 				</div>
 				<p style="margin:0 0 20px; font-size:13px; color:#666;">
@@ -39,7 +39,7 @@
 				</p>
 
 				<!-- Disconnect Only -->
-				<button id="drivo-deactivate-disconnect" style="
+				<button id="vaultbit-deactivate-disconnect" style="
 					width: 100%;
 					text-align: left;
 					padding: 14px 16px;
@@ -62,7 +62,7 @@
 				</button>
 
 				<!-- Full Reset -->
-				<button id="drivo-deactivate-reset" style="
+				<button id="vaultbit-deactivate-reset" style="
 					width: 100%;
 					text-align: left;
 					padding: 14px 16px;
@@ -86,7 +86,7 @@
 
 				<!-- Just Deactivate -->
 				<div style="text-align:center;">
-					<button id="drivo-deactivate-only" style="
+					<button id="vaultbit-deactivate-only" style="
 						background: none;
 						border: none;
 						color: #9ca3af;
@@ -118,14 +118,14 @@
 	 * @param {string} endpoint — 'auth/disconnect' or 'auth/reset'
 	 */
 	function callAndDeactivate(endpoint) {
-		var $btn = $('#drivo-deactivate-' + (endpoint === 'auth/disconnect' ? 'disconnect' : 'reset'));
+		var $btn = $('#vaultbit-deactivate-' + (endpoint === 'auth/disconnect' ? 'disconnect' : 'reset'));
 		$btn.prop('disabled', true).css('opacity', '0.6');
 
 		$.ajax({
-			url: drivoDeactivate.restUrl + endpoint,
+			url: vaultbitDeactivate.restUrl + endpoint,
 			method: 'POST',
 			beforeSend: function (xhr) {
-				xhr.setRequestHeader('X-WP-Nonce', drivoDeactivate.nonce);
+				xhr.setRequestHeader('X-WP-Nonce', vaultbitDeactivate.nonce);
 			},
 			complete: function () {
 				// Deactivate regardless of API result
@@ -141,24 +141,24 @@
 		$('body').append(modalHtml);
 
 		// Disconnect Only
-		$('#drivo-deactivate-disconnect').on('click', function () {
+		$('#vaultbit-deactivate-disconnect').on('click', function () {
 			callAndDeactivate('auth/disconnect');
 		});
 
 		// Full Reset
-		$('#drivo-deactivate-reset').on('click', function () {
+		$('#vaultbit-deactivate-reset').on('click', function () {
 			callAndDeactivate('auth/reset');
 		});
 
 		// Just deactivate
-		$('#drivo-deactivate-only').on('click', function () {
+		$('#vaultbit-deactivate-only').on('click', function () {
 			proceedDeactivate();
 		});
 
 		// Click outside to cancel
-		$('#drivo-deactivate-overlay').on('click', function (e) {
-			if ($(e.target).is('#drivo-deactivate-overlay')) {
-				$('#drivo-deactivate-overlay').remove();
+		$('#vaultbit-deactivate-overlay').on('click', function (e) {
+			if ($(e.target).is('#vaultbit-deactivate-overlay')) {
+				$('#vaultbit-deactivate-overlay').remove();
 			}
 		});
 	}
@@ -167,7 +167,7 @@
 	 * Intercept the deactivate link click.
 	 */
 	$(document).ready(function () {
-		$(document).on('click', '#drivo-deactivate-link', function (e) {
+		$(document).on('click', '#vaultbit-deactivate-link', function (e) {
 			e.preventDefault();
 			deactivateUrl = $(this).attr('href');
 			showModal();

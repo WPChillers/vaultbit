@@ -1,13 +1,13 @@
 <?php
 
 /**
- * Drivo Authentication Class
+ * VaultBit Authentication Class
  *
  * Handles Google OAuth 2.0 flow using user-provided credentials.
  * User supplies their own Client ID + Secret from Google Cloud Console.
  * Token exchange happens directly with Google — no middleware.
  *
- * @package Drivo
+ * @package VaultBit
  * @since   1.0.0
  */
 
@@ -15,12 +15,12 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
-class Drivo_Auth {
+class VaultBit_Auth {
 
 	/**
 	 * Single instance of the class.
 	 *
-	 * @var Drivo_Auth|null
+	 * @var VaultBit_Auth|null
 	 */
 	private static $instance = null;
 
@@ -50,26 +50,26 @@ class Drivo_Auth {
 	 *
 	 * @var string
 	 */
-	private $token_option = 'drivo_google_tokens';
+	private $token_option = 'vaultbit_google_tokens';
 
 	/**
 	 * Option key for storing user credentials (Client ID + Secret).
 	 *
 	 * @var string
 	 */
-	private $credentials_option = 'drivo_google_credentials';
+	private $credentials_option = 'vaultbit_google_credentials';
 
 	/**
 	 * Option key for storing OAuth state nonce.
 	 *
 	 * @var string
 	 */
-	private $state_option = 'drivo_oauth_state';
+	private $state_option = 'vaultbit_oauth_state';
 
 	/**
 	 * Returns the single instance of the class.
 	 *
-	 * @return Drivo_Auth
+	 * @return VaultBit_Auth
 	 */
 	public static function instance() {
 		if (is_null(self::$instance)) {
@@ -192,7 +192,7 @@ class Drivo_Auth {
 	 * @return string
 	 */
 	public function get_redirect_uri() {
-		return admin_url('admin.php?page=drivo&drivo_oauth=1');
+		return admin_url('admin.php?page=vaultbit&vaultbit_oauth=1');
 	}
 
 	/**
@@ -200,12 +200,12 @@ class Drivo_Auth {
 	 *
 	 * Detects popup vs same-tab flow and responds accordingly.
 	 * Popup flow: outputs HTML that closes the window and reloads opener.
-	 * Same-tab flow: redirects back to Drivo connect page.
+	 * Same-tab flow: redirects back to VaultBit connect page.
 	 *
 	 * @return void
 	 */
 	public function handle_callback() {
-		if (! isset($_GET['drivo_oauth']) || '1' !== $_GET['drivo_oauth']) {
+		if (! isset($_GET['vaultbit_oauth']) || '1' !== $_GET['vaultbit_oauth']) {
 			return;
 		}
 
@@ -228,24 +228,24 @@ class Drivo_Auth {
 
 			if ($is_popup) {
 				$this->output_popup_response(array(
-					'type'  => 'drivo_auth_error',
+					'type'  => 'vaultbit_auth_error',
 					'error' => $error,
 				));
 			}
 
-			wp_safe_redirect(admin_url('admin.php?page=drivo&drivo_error=' . urlencode($error)));
+			wp_safe_redirect(admin_url('admin.php?page=vaultbit&vaultbit_error=' . urlencode($error)));
 			exit;
 		}
 
 		if (! isset($_GET['code']) || ! isset($_GET['state'])) {
 			if ($is_popup) {
 				$this->output_popup_response(array(
-					'type'  => 'drivo_auth_error',
+					'type'  => 'vaultbit_auth_error',
 					'error' => 'missing_params',
 				));
 			}
 
-			wp_safe_redirect(admin_url('admin.php?page=drivo&drivo_error=missing_params'));
+			wp_safe_redirect(admin_url('admin.php?page=vaultbit&vaultbit_error=missing_params'));
 			exit;
 		}
 
@@ -254,12 +254,12 @@ class Drivo_Auth {
 		if (! $this->verify_state($state)) {
 			if ($is_popup) {
 				$this->output_popup_response(array(
-					'type'  => 'drivo_auth_error',
+					'type'  => 'vaultbit_auth_error',
 					'error' => 'invalid_state',
 				));
 			}
 
-			wp_safe_redirect(admin_url('admin.php?page=drivo&drivo_error=invalid_state'));
+			wp_safe_redirect(admin_url('admin.php?page=vaultbit&vaultbit_error=invalid_state'));
 			exit;
 		}
 
@@ -269,12 +269,12 @@ class Drivo_Auth {
 		if (! $tokens) {
 			if ($is_popup) {
 				$this->output_popup_response(array(
-					'type'  => 'drivo_auth_error',
+					'type'  => 'vaultbit_auth_error',
 					'error' => 'token_exchange_failed',
 				));
 			}
 
-			wp_safe_redirect(admin_url('admin.php?page=drivo&drivo_error=token_exchange_failed'));
+			wp_safe_redirect(admin_url('admin.php?page=vaultbit&vaultbit_error=token_exchange_failed'));
 			exit;
 		}
 
@@ -283,11 +283,11 @@ class Drivo_Auth {
 
 		if ($is_popup) {
 			$this->output_popup_response(array(
-				'type' => 'drivo_auth_success',
+				'type' => 'vaultbit_auth_success',
 			));
 		}
 
-		wp_safe_redirect(admin_url('admin.php?page=drivo&drivo_connected=1'));
+		wp_safe_redirect(admin_url('admin.php?page=vaultbit&vaultbit_connected=1'));
 		exit;
 	}
 	/**
@@ -299,20 +299,20 @@ class Drivo_Auth {
 	 */
 	private function output_popup_response($data) {
 		wp_register_script(
-			'drivo-oauth-popup',
-			DRIVO_URL . 'admin/js/oauth-popup.js',
+			'vaultbit-oauth-popup',
+			VAULTBIT_URL . 'admin/js/oauth-popup.js',
 			array(),
-			DRIVO_VERSION,
+			VAULTBIT_VERSION,
 			true
 		);
 
-		wp_enqueue_script('drivo-oauth-popup');
+		wp_enqueue_script('vaultbit-oauth-popup');
 
 		wp_add_inline_script(
-			'drivo-oauth-popup',
-			'window.drivoOAuthData = ' . wp_json_encode($data) . ';' .
-			'window.drivoOAuthAdminUrl = ' . wp_json_encode(admin_url()) . ';' .
-			'window.drivoOAuthFallbackUrl = ' . wp_json_encode(admin_url('admin.php?page=drivo')) . ';',
+			'vaultbit-oauth-popup',
+			'window.vaultbitOAuthData = ' . wp_json_encode($data) . ';' .
+			'window.vaultbitOAuthAdminUrl = ' . wp_json_encode(admin_url()) . ';' .
+			'window.vaultbitOAuthFallbackUrl = ' . wp_json_encode(admin_url('admin.php?page=vaultbit')) . ';',
 			'before'
 		);
 ?>
@@ -321,12 +321,12 @@ class Drivo_Auth {
 
 		<head>
 			<meta charset="utf-8">
-			<title><?php esc_html_e('Drivo', 'chillers-drive-gallery-for-google-drive'); ?></title>
-			<?php wp_print_scripts('drivo-oauth-popup'); ?>
+			<title><?php esc_html_e('VaultBit', 'vaultbit'); ?></title>
+			<?php wp_print_scripts('vaultbit-oauth-popup'); ?>
 		</head>
 
 		<body>
-			<p><?php esc_html_e('Connecting... please wait.', 'chillers-drive-gallery-for-google-drive'); ?></p>
+			<p><?php esc_html_e('Connecting... please wait.', 'vaultbit'); ?></p>
 		</body>
 
 		</html>
@@ -546,7 +546,7 @@ class Drivo_Auth {
 		if (! current_user_can('manage_options')) {
 			return;
 		}
-		$error = isset($_GET['drivo_error']) ? sanitize_text_field(wp_unslash($_GET['drivo_error'])) : 'unknown_error';
-		echo '<div class="notice notice-error"><p>' . esc_html__('Drivo: Google authentication failed. Error: ', 'chillers-drive-gallery-for-google-drive') . esc_html($error) . '</p></div>';
+		$error = isset($_GET['vaultbit_error']) ? sanitize_text_field(wp_unslash($_GET['vaultbit_error'])) : 'unknown_error';
+		echo '<div class="notice notice-error"><p>' . esc_html__('VaultBit: Google authentication failed. Error: ', 'vaultbit') . esc_html($error) . '</p></div>';
 	}
 }

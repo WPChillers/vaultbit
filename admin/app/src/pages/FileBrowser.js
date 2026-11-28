@@ -1,5 +1,5 @@
 /**
- * Drivo File Browser Page
+ * VaultBit File Browser Page
  *
  * Allows the user to select a Google Drive folder for the file browser
  * using the folder browser component.
@@ -23,8 +23,8 @@ const FileBrowser = () => {
 	 */
 	const loadSavedSettings = async () => {
 		try {
-			const response = await fetch(drivoAdminData.restUrl + 'browser/settings', {
-				headers: { 'X-WP-Nonce': drivoAdminData.nonce },
+			const response = await fetch(vaultbitAdminData.restUrl + 'browser/settings', {
+				headers: { 'X-WP-Nonce': vaultbitAdminData.nonce },
 			});
 
 			const data = await response.json();
@@ -34,7 +34,7 @@ const FileBrowser = () => {
 				setSavedFolder({ id: data.folder_id, name: data.folder_name || '' });
 			}
 		} catch (error) {
-			console.error('Drivo: Failed to load browser settings', error);
+			console.error('VaultBit: Failed to load browser settings', error);
 		} finally {
 			setIsLoading(false);
 		}
@@ -51,10 +51,10 @@ const FileBrowser = () => {
 		setIsSaving(true);
 
 		try {
-			await fetch(drivoAdminData.restUrl + 'browser/settings', {
+			await fetch(vaultbitAdminData.restUrl + 'browser/settings', {
 				method: 'POST',
 				headers: {
-					'X-WP-Nonce': drivoAdminData.nonce,
+					'X-WP-Nonce': vaultbitAdminData.nonce,
 					'Content-Type': 'application/json',
 				},
 				body: JSON.stringify({
@@ -65,7 +65,7 @@ const FileBrowser = () => {
 
 			setSavedFolder(selectedFolder);
 		} catch (error) {
-			console.error('Drivo: Failed to save browser settings', error);
+			console.error('VaultBit: Failed to save browser settings', error);
 		} finally {
 			setIsSaving(false);
 		}
@@ -75,7 +75,7 @@ const FileBrowser = () => {
 	 * Copy shortcode to clipboard.
 	 */
 	const handleCopy = () => {
-		const shortcode = `[drivo_browser folder_id="${savedFolder.id}"]`;
+		const shortcode = `[vaultbit_browser folder_id="${savedFolder.id}"]`;
 		navigator.clipboard.writeText(shortcode);
 		setCopied(true);
 		setTimeout(() => setCopied(false), 2000);
@@ -142,7 +142,7 @@ const FileBrowser = () => {
 
 					<div className="drv-flex drv-items-center drv-gap-3">
 						<code className="drv-bg-gray-100 drv-text-gray-800 drv-rounded drv-px-4 drv-py-2 drv-text-sm drv-flex-1">
-							{`[drivo_browser folder_id="${savedFolder.id}"]`}
+							{`[vaultbit_browser folder_id="${savedFolder.id}"]`}
 						</code>
 
 						<button

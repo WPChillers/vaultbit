@@ -1,5 +1,5 @@
 /**
- * Drivo Connect Page
+ * VaultBit Connect Page
  *
  * Step 1: User enters Client ID + Secret — shows Redirect URI to copy
  * Step 2: Credentials saved — Connect button appears
@@ -112,11 +112,11 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 	const initPage = async () => {
 		try {
 			const [statusRes, uriRes] = await Promise.all([
-				fetch(drivoAdminData.restUrl + 'auth/status', {
-					headers: { 'X-WP-Nonce': drivoAdminData.nonce },
+				fetch(vaultbitAdminData.restUrl + 'auth/status', {
+					headers: { 'X-WP-Nonce': vaultbitAdminData.nonce },
 				}),
-				fetch(drivoAdminData.restUrl + 'auth/redirect-uri', {
-					headers: { 'X-WP-Nonce': drivoAdminData.nonce },
+				fetch(vaultbitAdminData.restUrl + 'auth/redirect-uri', {
+					headers: { 'X-WP-Nonce': vaultbitAdminData.nonce },
 				}),
 			]);
 
@@ -130,15 +130,15 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 
 			// Prefill client_id only — secret intentionally left empty
 			if (status.has_credentials) {
-				const credsRes = await fetch(drivoAdminData.restUrl + 'auth/credentials', {
-					headers: { 'X-WP-Nonce': drivoAdminData.nonce },
+				const credsRes = await fetch(vaultbitAdminData.restUrl + 'auth/credentials', {
+					headers: { 'X-WP-Nonce': vaultbitAdminData.nonce },
 				});
 				const creds = await credsRes.json();
 				setClientId(creds.client_id || '');
 				setClientSecret(''); // Never prefill masked secret
 			}
 		} catch (error) {
-			console.error('Drivo: Failed to initialize connect page', error);
+			console.error('VaultBit: Failed to initialize connect page', error);
 		} finally {
 			setIsLoading(false);
 		}
@@ -160,13 +160,13 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 	const handlePrefetchAuthUrl = async () => {
 		if (authUrl) return;
 		try {
-			const response = await fetch(drivoAdminData.restUrl + 'auth/url?popup=1', {
-				headers: { 'X-WP-Nonce': drivoAdminData.nonce },
+			const response = await fetch(vaultbitAdminData.restUrl + 'auth/url?popup=1', {
+				headers: { 'X-WP-Nonce': vaultbitAdminData.nonce },
 			});
 			const data = await response.json();
 			if (data.url) setAuthUrl(data.url);
 		} catch (error) {
-			console.error('Drivo: Failed to prefetch auth URL', error);
+			console.error('VaultBit: Failed to prefetch auth URL', error);
 		}
 	};
 
@@ -184,7 +184,7 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 
 		const popup = window.open(
 			authUrl,
-			'drivo_oauth',
+			'vaultbit_oauth',
 			`width=${width},height=${height},left=${left},top=${top},scrollbars=yes,resizable=yes`
 		);
 
@@ -199,16 +199,16 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 		const messageHandler = (event) => {
 			if (event.origin !== window.location.origin) return;
 
-			if (event.data?.type === 'drivo_auth_success') {
+			if (event.data?.type === 'vaultbit_auth_success') {
 				window.removeEventListener('message', messageHandler);
 				clearInterval(popupCheckInterval);
 				window.location.reload();
 			}
 
-			if (event.data?.type === 'drivo_auth_error') {
+			if (event.data?.type === 'vaultbit_auth_error') {
 				window.removeEventListener('message', messageHandler);
 				clearInterval(popupCheckInterval);
-				console.error('Drivo: Auth error', event.data.error);
+				console.error('VaultBit: Auth error', event.data.error);
 			}
 		};
 
@@ -240,10 +240,10 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 		setSavingCredentials(true);
 
 		try {
-			const response = await fetch(drivoAdminData.restUrl + 'auth/credentials', {
+			const response = await fetch(vaultbitAdminData.restUrl + 'auth/credentials', {
 				method: 'POST',
 				headers: {
-					'X-WP-Nonce': drivoAdminData.nonce,
+					'X-WP-Nonce': vaultbitAdminData.nonce,
 					'Content-Type': 'application/json',
 				},
 				body: JSON.stringify(body),
@@ -259,7 +259,7 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 				setTimeout(() => setCredentialsSaved(false), 3000);
 			}
 		} catch (error) {
-			console.error('Drivo: Failed to save credentials', error);
+			console.error('VaultBit: Failed to save credentials', error);
 		} finally {
 			setSavingCredentials(false);
 		}
@@ -272,9 +272,9 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 		setModalLoading(true);
 
 		try {
-			await fetch(drivoAdminData.restUrl + 'auth/disconnect', {
+			await fetch(vaultbitAdminData.restUrl + 'auth/disconnect', {
 				method: 'POST',
-				headers: { 'X-WP-Nonce': drivoAdminData.nonce },
+				headers: { 'X-WP-Nonce': vaultbitAdminData.nonce },
 			});
 
 			setIsConnected(false);
@@ -282,7 +282,7 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 			setClientSecret('');
 			setChangingSecret(false);
 		} catch (error) {
-			console.error('Drivo: Failed to disconnect', error);
+			console.error('VaultBit: Failed to disconnect', error);
 		} finally {
 			setModalLoading(false);
 			setShowModal(false);
@@ -296,9 +296,9 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 		setModalLoading(true);
 
 		try {
-			await fetch(drivoAdminData.restUrl + 'auth/reset', {
+			await fetch(vaultbitAdminData.restUrl + 'auth/reset', {
 				method: 'POST',
-				headers: { 'X-WP-Nonce': drivoAdminData.nonce },
+				headers: { 'X-WP-Nonce': vaultbitAdminData.nonce },
 			});
 
 			setIsConnected(false);
@@ -308,7 +308,7 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 			setClientSecret('');
 			setChangingSecret(false);
 		} catch (error) {
-			console.error('Drivo: Failed to reset', error);
+			console.error('VaultBit: Failed to reset', error);
 		} finally {
 			setModalLoading(false);
 			setShowModal(false);
@@ -322,10 +322,10 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 		setSavingMode(true);
 
 		try {
-			await fetch(drivoAdminData.restUrl + 'settings/display-mode', {
+			await fetch(vaultbitAdminData.restUrl + 'settings/display-mode', {
 				method: 'POST',
 				headers: {
-					'X-WP-Nonce': drivoAdminData.nonce,
+					'X-WP-Nonce': vaultbitAdminData.nonce,
 					'Content-Type': 'application/json',
 				},
 				body: JSON.stringify({ mode }),
@@ -333,7 +333,7 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 
 			onDisplayModeChange(mode);
 		} catch (error) {
-			console.error('Drivo: Failed to save display mode', error);
+			console.error('VaultBit: Failed to save display mode', error);
 		} finally {
 			setSavingMode(false);
 		}
@@ -461,7 +461,7 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 								go directly to Credentials
 							</a>
 							. New to this?{' '}
-							<a href="https://wpchillers.com/how-to-connect-google-drive-to-wordpress-with-drivo/" target="_blank" rel="noopener noreferrer" className="drv-text-blue-500 hover:drv-underline">
+							<a href="https://wpchillers.com/how-to-connect-google-drive-to-wordpress-with-vaultbit/" target="_blank" rel="noopener noreferrer" className="drv-text-blue-500 hover:drv-underline">
 								follow our step-by-step setup guide
 							</a>
 							{' '}— it takes about 10 minutes.
@@ -605,7 +605,7 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 								Gutenberg Block
 							</div>
 							<div className="drv-text-xs drv-text-gray-500">
-								Add content using the block editor. Search for "Drivo" in the block inserter.
+								Add content using the block editor. Search for "VaultBit" in the block inserter.
 							</div>
 							{displayMode === 'block' && (
 								<div className="drv-mt-3 drv-text-xs drv-text-blue-600 drv-font-medium">
@@ -646,7 +646,7 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 							<span className="drv-text-base drv-leading-none drv-shrink-0">💡</span>
 							<p className="drv-text-xs drv-text-blue-700 drv-m-0">
 								{displayMode === 'block' ? (
-									<><strong>How to use:</strong> Open any page or post → Click <strong>+</strong> → Search <strong>"Drivo Gallery"</strong> or <strong>"Drivo File Browser"</strong> → Select a folder.</>
+									<><strong>How to use:</strong> Open any page or post → Click <strong>+</strong> → Search <strong>"VaultBit Gallery"</strong> or <strong>"VaultBit File Browser"</strong> → Select a folder.</>
 								) : (
 									<><strong>How to use:</strong> Go to <strong>Gallery</strong> or <strong>File Browser</strong> tab → Select a folder → Copy the shortcode → Paste in any page or post.</>
 								)}

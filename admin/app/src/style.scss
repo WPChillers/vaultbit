@@ -1,5 +1,203 @@
 // Global SCSS variables
-$drivo-primary: #4285f4;
-$drivo-secondary: #34a853;
-$drivo-danger: #ea4335;
-$drivo-warning: #fbbc05;
+$vaultbit-primary: #0f172a;
+$vaultbit-secondary: #2563eb;
+$vaultbit-danger: #b91c1c;
+$vaultbit-warning: #d97706;
+
+.vaultbit-admin {
+	--vaultbit-admin-bg: #f8fafc;
+	--vaultbit-admin-surface: #ffffff;
+	--vaultbit-admin-border: #e2e8f0;
+	--vaultbit-admin-border-subtle: #f1f5f9;
+	--vaultbit-admin-text: #0f172a;
+	--vaultbit-admin-muted: #64748b;
+	--vaultbit-admin-primary: #0f172a;
+	--vaultbit-admin-primary-hover: #1e293b;
+	--vaultbit-admin-accent: #2563eb;
+	--vaultbit-admin-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+	--vaultbit-admin-shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.03);
+
+	min-height: calc(100vh - 32px);
+	padding-bottom: 40px;
+	background: var(--vaultbit-admin-bg);
+	color: var(--vaultbit-admin-text);
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+
+	.drv-max-w-4xl {
+		max-width: 1180px;
+	}
+
+	.drv-bg-white.drv-rounded-lg.drv-border {
+		border-color: var(--vaultbit-admin-border);
+		border-radius: 6px;
+		box-shadow: var(--vaultbit-admin-shadow);
+		padding: 24px;
+	}
+
+	.drv-text-gray-800 {
+		color: var(--vaultbit-admin-text);
+	}
+
+	.drv-text-gray-500,
+	.drv-text-gray-600 {
+		color: var(--vaultbit-admin-muted);
+	}
+
+	.drv-text-gray-400 {
+		color: #94a3b8;
+	}
+
+	button.drv-bg-blue-600,
+	button.drv-bg-gray-800 {
+		background: var(--vaultbit-admin-primary) !important;
+		border: 1px solid var(--vaultbit-admin-primary) !important;
+		border-radius: 4px;
+		color: #ffffff !important;
+		font-weight: 600;
+		transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+
+		&:hover:not(:disabled) {
+			background: var(--vaultbit-admin-primary-hover) !important;
+			border-color: var(--vaultbit-admin-primary-hover) !important;
+			transform: translateY(-1px);
+		}
+	}
+
+	input.drv-border {
+		border-color: #cbd5e1;
+		border-radius: 4px;
+		min-height: 40px;
+		padding: 8px 12px;
+		transition: border-color 0.18s ease, box-shadow 0.18s ease;
+
+		&:focus {
+			border-color: var(--vaultbit-admin-accent);
+			box-shadow: 0 0 0 1px var(--vaultbit-admin-accent);
+			outline: none;
+		}
+	}
+
+	button:focus-visible {
+		outline: 2px solid var(--vaultbit-admin-accent);
+		outline-offset: 2px;
+	}
+}
+
+.vaultbit-admin__header {
+	max-width: 1180px;
+	margin: 24px auto 20px;
+	border: 1px solid #e2e8f0;
+	border-radius: 6px;
+	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.vaultbit-admin__header-inner {
+	max-width: none;
+	padding: 20px 24px 0;
+}
+
+.vaultbit-admin__brand {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding-bottom: 18px;
+}
+
+.vaultbit-admin__brand-mark {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 46px;
+	height: 46px;
+	flex: 0 0 46px;
+	border-radius: 4px;
+	background: #0f172a;
+	box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+	color: #ffffff;
+	font-size: 15px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+}
+
+.vaultbit-admin__brand-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+
+	h1 {
+		font-size: 22px;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		line-height: 1.2;
+	}
+
+	span {
+		border: 1px solid #cbd5e1;
+		border-radius: 4px;
+		color: #475569;
+		font-weight: 600;
+	}
+}
+
+.vaultbit-admin__brand-description {
+	margin: 5px 0 0;
+	color: #64748b;
+	font-size: 13px;
+	line-height: 1.4;
+}
+
+.vaultbit-admin__tabs {
+	align-items: center;
+	gap: 6px;
+	border-top: 1px solid #f1f5f9;
+	padding: 10px 0 0;
+}
+
+.vaultbit-admin__tab {
+	border: 0;
+	border-bottom: 2px solid transparent;
+	border-radius: 0;
+	background: transparent;
+	color: #475569;
+	font-weight: 500;
+	line-height: 1.4;
+	padding: 8px 14px 10px;
+	transition: border-color 0.18s ease, color 0.18s ease;
+
+	&:hover {
+		color: #0f172a;
+	}
+
+	&.is-active {
+		border-bottom-color: #2563eb;
+		color: #0f172a;
+		font-weight: 600;
+	}
+}
+
+@media (max-width: 768px) {
+	.vaultbit-admin__header {
+		margin: 16px 12px;
+	}
+
+	.vaultbit-admin__header-inner {
+		padding: 16px 16px 0;
+	}
+
+	.vaultbit-admin .drv-px-6 {
+		padding-left: 16px;
+		padding-right: 16px;
+	}
+
+	.vaultbit-admin .drv-bg-white.drv-rounded-lg.drv-border {
+		padding: 20px;
+	}
+
+	.vaultbit-admin .drv-grid-cols-2 {
+		grid-template-columns: 1fr;
+	}
+
+	.vaultbit-admin__tabs {
+		flex-wrap: wrap;
+	}
+}

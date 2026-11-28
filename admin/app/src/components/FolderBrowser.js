@@ -1,5 +1,5 @@
 /**
- * Drivo Folder Browser Component
+ * VaultBit Folder Browser Component
  *
  * A reusable folder browser component for the admin UI.
  * Allows users to browse Google Drive folders and files visually.
@@ -35,8 +35,8 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 	 */
 	const loadUserPreferences = async () => {
 		try {
-			const response = await fetch(drivoAdminData.restUrl + 'user/preferences', {
-				headers: { 'X-WP-Nonce': drivoAdminData.nonce },
+			const response = await fetch(vaultbitAdminData.restUrl + 'user/preferences', {
+				headers: { 'X-WP-Nonce': vaultbitAdminData.nonce },
 			});
 			const data = await response.json();
 			const key = showImages ? 'gallery_view' : showFiles ? 'file_browser_view' : 'folder_browser_view';
@@ -44,7 +44,7 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 				setView(data[key]);
 			}
 		} catch (err) {
-			console.error('Drivo: Failed to load user preferences', err);
+			console.error('VaultBit: Failed to load user preferences', err);
 		}
 	};
 
@@ -57,16 +57,16 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 		setView(newView);
 		const key = showImages ? 'gallery_view' : showFiles ? 'file_browser_view' : 'folder_browser_view';
 		try {
-			await fetch(drivoAdminData.restUrl + 'user/preferences', {
+			await fetch(vaultbitAdminData.restUrl + 'user/preferences', {
 				method: 'POST',
 				headers: {
-					'X-WP-Nonce': drivoAdminData.nonce,
+					'X-WP-Nonce': vaultbitAdminData.nonce,
 					'Content-Type': 'application/json',
 				},
 				body: JSON.stringify({ [key]: newView }),
 			});
 		} catch (err) {
-			console.error('Drivo: Failed to save user preferences', err);
+			console.error('VaultBit: Failed to save user preferences', err);
 		}
 	};
 	/**
@@ -89,8 +89,8 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 			if (showFiles) {
 				// Fetch both folders and files
 				const response = await fetch(
-					drivoAdminData.restUrl + 'drive/contents?folder_id=' + encodeURIComponent(parentId),
-					{ headers: { 'X-WP-Nonce': drivoAdminData.nonce } }
+					vaultbitAdminData.restUrl + 'drive/contents?folder_id=' + encodeURIComponent(parentId),
+					{ headers: { 'X-WP-Nonce': vaultbitAdminData.nonce } }
 				);
 				const data = await response.json();
 				setFolders(data.folders || []);
@@ -99,12 +99,12 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 				// Fetch folders and images in parallel
 				const [foldersRes, imagesRes] = await Promise.all([
 					fetch(
-						drivoAdminData.restUrl + 'drive/folders?parent_id=' + encodeURIComponent(parentId),
-						{ headers: { 'X-WP-Nonce': drivoAdminData.nonce } }
+						vaultbitAdminData.restUrl + 'drive/folders?parent_id=' + encodeURIComponent(parentId),
+						{ headers: { 'X-WP-Nonce': vaultbitAdminData.nonce } }
 					).then(r => r.json()),
 					fetch(
-						drivoAdminData.restUrl + 'drive/images?folder_id=' + encodeURIComponent(parentId),
-						{ headers: { 'X-WP-Nonce': drivoAdminData.nonce } }
+						vaultbitAdminData.restUrl + 'drive/images?folder_id=' + encodeURIComponent(parentId),
+						{ headers: { 'X-WP-Nonce': vaultbitAdminData.nonce } }
 					).then(r => r.json()),
 				]);
 				setFolders(foldersRes.folders || []);
@@ -112,8 +112,8 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 			} else {
 				// Fetch folders only
 				const response = await fetch(
-					drivoAdminData.restUrl + 'drive/folders?parent_id=' + encodeURIComponent(parentId),
-					{ headers: { 'X-WP-Nonce': drivoAdminData.nonce } }
+					vaultbitAdminData.restUrl + 'drive/folders?parent_id=' + encodeURIComponent(parentId),
+					{ headers: { 'X-WP-Nonce': vaultbitAdminData.nonce } }
 				);
 				const data = await response.json();
 				setFolders(data.folders || []);

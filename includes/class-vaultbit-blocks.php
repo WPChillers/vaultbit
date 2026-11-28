@@ -1,12 +1,12 @@
 <?php
 
 /**
- * Drivo Blocks Class
+ * VaultBit Blocks Class
  *
  * Handles registration and server-side rendering of Gutenberg blocks.
  * Each block is registered using block.json metadata.
  *
- * @package Drivo
+ * @package VaultBit
  * @since   1.0.0
  */
 
@@ -15,19 +15,19 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
-class Drivo_Blocks {
+class VaultBit_Blocks {
 
 	/**
 	 * Single instance of the class.
 	 *
-	 * @var Drivo_Blocks|null
+	 * @var VaultBit_Blocks|null
 	 */
 	private static $instance = null;
 
 	/**
 	 * Returns the single instance of the class.
 	 *
-	 * @return Drivo_Blocks
+	 * @return VaultBit_Blocks
 	 */
 	public static function instance() {
 		if (is_null(self::$instance)) {
@@ -55,7 +55,7 @@ class Drivo_Blocks {
 	}
 
 	/**
-	 * Register all Drivo Gutenberg blocks.
+	 * Register all VaultBit Gutenberg blocks.
 	 *
 	 * Uses block.json metadata for registration.
 	 * Only registers blocks when display mode is set to 'block'.
@@ -65,7 +65,7 @@ class Drivo_Blocks {
 	 */
 	public function register_blocks() {
 		// Only register blocks if display mode is set to block
-		$mode = get_option('drivo_display_mode', '');
+		$mode = get_option('vaultbit_display_mode', '');
 
 		if ('block' !== $mode) {
 			return;
@@ -73,7 +73,7 @@ class Drivo_Blocks {
 
 		// Gallery block
 		register_block_type(
-			wp_normalize_path(DRIVO_PATH . 'blocks/gallery'),
+			wp_normalize_path(VAULTBIT_PATH . 'blocks/gallery'),
 			array(
 				'render_callback' => array($this, 'render_gallery_block'),
 			)
@@ -81,7 +81,7 @@ class Drivo_Blocks {
 
 		// File Browser block
 		register_block_type(
-			wp_normalize_path(DRIVO_PATH . 'blocks/file-browser'),
+			wp_normalize_path(VAULTBIT_PATH . 'blocks/file-browser'),
 			array(
 				'render_callback' => array($this, 'render_file_browser_block'),
 			)
@@ -104,7 +104,7 @@ class Drivo_Blocks {
 			return '';
 		}
 
-		return do_shortcode('[drivo_gallery folder_id="' . esc_attr($folder_id) . '" _from_block="1"]');
+		return do_shortcode('[vaultbit_gallery folder_id="' . esc_attr($folder_id) . '" _from_block="1"]');
 	}
 
 	/**
@@ -123,6 +123,6 @@ class Drivo_Blocks {
 			return '';
 		}
 
-		return do_shortcode('[drivo_browser folder_id="' . esc_attr($folder_id) . '" _from_block="1"]');
+		return do_shortcode('[vaultbit_browser folder_id="' . esc_attr($folder_id) . '" _from_block="1"]');
 	}
 }

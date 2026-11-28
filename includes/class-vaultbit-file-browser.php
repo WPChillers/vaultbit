@@ -1,15 +1,15 @@
 <?php
 
 /**
- * Drivo File Browser Class
+ * VaultBit File Browser Class
  *
  * Handles the file browser shortcode rendering.
  * Fetches files from Google Drive and outputs an interactive
  * file browser with list/grid toggle and download support.
  *
- * Shortcode usage: [drivo_browser folder_id="FOLDER_ID"]
+ * Shortcode usage: [vaultbit_browser folder_id="FOLDER_ID"]
  *
- * @package Drivo
+ * @package VaultBit
  * @since   1.0.0
  */
 
@@ -18,19 +18,19 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
-class Drivo_File_Browser {
+class VaultBit_File_Browser {
 
 	/**
 	 * Single instance of the class.
 	 *
-	 * @var Drivo_File_Browser|null
+	 * @var VaultBit_File_Browser|null
 	 */
 	private static $instance = null;
 
 	/**
 	 * Returns the single instance of the class.
 	 *
-	 * @return Drivo_File_Browser
+	 * @return VaultBit_File_Browser
 	 */
 	public static function instance() {
 		if (is_null(self::$instance)) {
@@ -52,7 +52,7 @@ class Drivo_File_Browser {
 	 * @return void
 	 */
 	private function init_hooks() {
-		add_shortcode('drivo_browser', array($this, 'render_shortcode'));
+		add_shortcode('vaultbit_browser', array($this, 'render_shortcode'));
 		add_action('wp_enqueue_scripts', array($this, 'enqueue_assets'));
 	}
 
@@ -74,23 +74,23 @@ class Drivo_File_Browser {
 				'_from_block' => '',
 			),
 			$atts,
-			'drivo_browser'
+			'vaultbit_browser'
 		);
 
 		// Show warning if block mode is active (skip if called from block renderer)
-		if (get_option('drivo_display_mode') === 'block' && empty($atts['_from_block'])) {
-			return '<div class="drivo-mode-warning">⚠️ ' . esc_html(__('This shortcode is disabled because Drivo is set to Block mode. Please use the Drivo File Browser block instead, or switch to Shortcode mode in Drivo settings.', 'chillers-drive-gallery-for-google-drive')) . '</div>';
+		if (get_option('vaultbit_display_mode') === 'block' && empty($atts['_from_block'])) {
+			return '<div class="vaultbit-mode-warning">⚠️ ' . esc_html(__('This shortcode is disabled because VaultBit is set to Block mode. Please use the VaultBit File Browser block instead, or switch to Shortcode mode in VaultBit settings.', 'vaultbit')) . '</div>';
 		}
 
 		if (empty($atts['folder_id'])) {
-			return $this->render_error(__('Please provide a folder_id attribute.', 'chillers-drive-gallery-for-google-drive'));
+			return $this->render_error(__('Please provide a folder_id attribute.', 'vaultbit'));
 		}
 
-		if (! Drivo_Auth::instance()->is_connected()) {
-			return $this->render_error(__('Google Drive is not connected.', 'chillers-drive-gallery-for-google-drive'));
+		if (! VaultBit_Auth::instance()->is_connected()) {
+			return $this->render_error(__('Google Drive is not connected.', 'vaultbit'));
 		}
 
-		$files = Drivo_Drive::instance()->get_files(
+		$files = VaultBit_Drive::instance()->get_files(
 			sanitize_text_field($atts['folder_id']),
 			'',
 			absint($atts['limit'])
@@ -101,7 +101,7 @@ class Drivo_File_Browser {
 		}
 
 		if (empty($files)) {
-			return $this->render_error(__('No files found in this folder.', 'chillers-drive-gallery-for-google-drive'));
+			return $this->render_error(__('No files found in this folder.', 'vaultbit'));
 		}
 
 		return $this->render_browser($files, $atts['folder_id']);
@@ -118,15 +118,15 @@ class Drivo_File_Browser {
 	 * @return string
 	 */
 	private function get_folder_name($folder_id) {
-		$cache_key = 'drivo_folder_name_' . sanitize_key($folder_id);
+		$cache_key = 'vaultbit_folder_name_' . sanitize_key($folder_id);
 		$cached    = get_transient($cache_key);
 
 		if (false !== $cached) {
 			return $cached;
 		}
 
-		$folder_meta = Drivo_Drive::instance()->get_file($folder_id);
-		$folder_name = (! is_wp_error($folder_meta) && ! empty($folder_meta['name'])) ? $folder_meta['name'] : __('Home', 'chillers-drive-gallery-for-google-drive');
+		$folder_meta = VaultBit_Drive::instance()->get_file($folder_id);
+		$folder_name = (! is_wp_error($folder_meta) && ! empty($folder_meta['name'])) ? $folder_meta['name'] : __('Home', 'vaultbit');
 
 		set_transient($cache_key, $folder_name, 30 * DAY_IN_SECONDS);
 
@@ -141,34 +141,34 @@ class Drivo_File_Browser {
 	 * @return string HTML output.
 	 */
 	private function render_browser($files, $folder_id) {
-		$browser_id  = 'drivo-browser-' . wp_unique_id();
+		$browser_id  = 'vaultbit-browser-' . wp_unique_id();
 		$folder_name = $this->get_folder_name($folder_id);
 
 		ob_start();
-		echo '<div class="drivo-browser-wrap">';
-		echo '<div id="' . esc_attr($browser_id) . '" class="drivo-browser" data-folder-id="' . esc_attr($folder_id) . '" data-root-folder-id="' . esc_attr($folder_id) . '" data-folder-name="' . esc_attr($folder_name) . '" data-rest-url="' . esc_url(rest_url('drivo/v1/')) . '" data-nonce="' . esc_attr(wp_create_nonce('wp_rest')) . '">';
+		echo '<div class="vaultbit-browser-wrap">';
+		echo '<div id="' . esc_attr($browser_id) . '" class="vaultbit-browser" data-folder-id="' . esc_attr($folder_id) . '" data-root-folder-id="' . esc_attr($folder_id) . '" data-folder-name="' . esc_attr($folder_name) . '" data-rest-url="' . esc_url(rest_url('vaultbit/v1/')) . '" data-nonce="' . esc_attr(wp_create_nonce('wp_rest')) . '">';
 
 		// Toolbar
-		echo '<div class="drivo-browser__breadcrumb"></div>';
-		echo '<div class="drivo-browser__toolbar">';
-		echo '<input type="text" class="drivo-browser__search" placeholder="' . esc_attr__('Search files...', 'chillers-drive-gallery-for-google-drive') . '" />';
-		echo '<div class="drivo-browser__view-toggle">';
-		echo '<button class="drivo-browser__view-btn drivo-browser__view-btn--active" data-view="list" aria-label="' . esc_attr__('List view', 'chillers-drive-gallery-for-google-drive') . '">';
+		echo '<div class="vaultbit-browser__breadcrumb"></div>';
+		echo '<div class="vaultbit-browser__toolbar">';
+		echo '<input type="text" class="vaultbit-browser__search" placeholder="' . esc_attr__('Search files...', 'vaultbit') . '" />';
+		echo '<div class="vaultbit-browser__view-toggle">';
+		echo '<button class="vaultbit-browser__view-btn vaultbit-browser__view-btn--active" data-view="list" aria-label="' . esc_attr__('List view', 'vaultbit') . '">';
 		echo '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>';
 		echo '</button>';
-		echo '<button class="drivo-browser__view-btn" data-view="grid" aria-label="' . esc_attr__('Grid view', 'chillers-drive-gallery-for-google-drive') . '">';
+		echo '<button class="vaultbit-browser__view-btn" data-view="grid" aria-label="' . esc_attr__('Grid view', 'vaultbit') . '">';
 		echo '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>';
 		echo '</button>';
 		echo '</div>';
 		echo '</div>';
 
 		// List view
-		echo '<div class="drivo-browser__list drivo-browser__view drivo-browser__view--active">';
-		echo '<div class="drivo-browser__list-header">';
-		echo '<span>' . esc_html__('Name', 'chillers-drive-gallery-for-google-drive') . '</span>';
-		echo '<span>' . esc_html__('Type', 'chillers-drive-gallery-for-google-drive') . '</span>';
-		echo '<span>' . esc_html__('Size', 'chillers-drive-gallery-for-google-drive') . '</span>';
-		echo '<span>' . esc_html__('Actions', 'chillers-drive-gallery-for-google-drive') . '</span>';
+		echo '<div class="vaultbit-browser__list vaultbit-browser__view vaultbit-browser__view--active">';
+		echo '<div class="vaultbit-browser__list-header">';
+		echo '<span>' . esc_html__('Name', 'vaultbit') . '</span>';
+		echo '<span>' . esc_html__('Type', 'vaultbit') . '</span>';
+		echo '<span>' . esc_html__('Size', 'vaultbit') . '</span>';
+		echo '<span>' . esc_html__('Actions', 'vaultbit') . '</span>';
 		echo '</div>';
 
 		foreach ($files as $file) {
@@ -178,21 +178,21 @@ class Drivo_File_Browser {
 			$view_url = isset($file['webViewLink']) ? $file['webViewLink'] : '#';
 			$dl_url   = isset($file['webContentLink']) ? $file['webContentLink'] : '#';
 
-			echo '<div class="drivo-browser__list-row" data-name="' . esc_attr(strtolower($file['name'])) . '">';
-			echo '<span class="drivo-browser__file-name">';
+			echo '<div class="vaultbit-browser__list-row" data-name="' . esc_attr(strtolower($file['name'])) . '">';
+			echo '<span class="vaultbit-browser__file-name">';
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- hardcoded SVG, no user input
 			echo $this->get_file_icon($mime);
 			echo esc_html($file['name']);
 			echo '</span>';
-			echo '<span class="drivo-browser__file-type">' . esc_html($type) . '</span>';
-			echo '<span class="drivo-browser__file-size">' . esc_html($size) . '</span>';
-			echo '<span class="drivo-browser__file-actions">';
-			echo '<a href="' . esc_url($view_url) . '" target="_blank" rel="noopener noreferrer" class="drivo-browser__btn drivo-browser__btn--view" title="' . esc_attr__('Open', 'chillers-drive-gallery-for-google-drive') . '">';
+			echo '<span class="vaultbit-browser__file-type">' . esc_html($type) . '</span>';
+			echo '<span class="vaultbit-browser__file-size">' . esc_html($size) . '</span>';
+			echo '<span class="vaultbit-browser__file-actions">';
+			echo '<a href="' . esc_url($view_url) . '" target="_blank" rel="noopener noreferrer" class="vaultbit-browser__btn vaultbit-browser__btn--view" title="' . esc_attr__('Open', 'vaultbit') . '">';
 			echo '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
 			echo '</a>';
 
 			if ('#' !== $dl_url) {
-				echo '<a href="' . esc_url($dl_url) . '" class="drivo-browser__btn drivo-browser__btn--download" title="' . esc_attr__('Download', 'chillers-drive-gallery-for-google-drive') . '">';
+				echo '<a href="' . esc_url($dl_url) . '" class="vaultbit-browser__btn vaultbit-browser__btn--download" title="' . esc_attr__('Download', 'vaultbit') . '">';
 				echo '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
 				echo '</a>';
 			}
@@ -204,26 +204,26 @@ class Drivo_File_Browser {
 		echo '</div>';
 
 		// Grid view
-		echo '<div class="drivo-browser__grid drivo-browser__view">';
+		echo '<div class="vaultbit-browser__grid vaultbit-browser__view">';
 
 		foreach ($files as $file) {
 			$mime     = isset($file['mimeType']) ? $file['mimeType'] : '';
 			$view_url = isset($file['webViewLink']) ? $file['webViewLink'] : '#';
 			$dl_url   = isset($file['webContentLink']) ? $file['webContentLink'] : '#';
 
-			echo '<div class="drivo-browser__grid-item" data-name="' . esc_attr(strtolower($file['name'])) . '">';
-			echo '<div class="drivo-browser__grid-icon">';
+			echo '<div class="vaultbit-browser__grid-item" data-name="' . esc_attr(strtolower($file['name'])) . '">';
+			echo '<div class="vaultbit-browser__grid-icon">';
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- hardcoded SVG, no user input
 			echo $this->get_file_icon($mime);
 			echo '</div>';
-			echo '<div class="drivo-browser__grid-name">' . esc_html($file['name']) . '</div>';
-			echo '<div class="drivo-browser__grid-actions">';
-			echo '<a href="' . esc_url($view_url) . '" target="_blank" rel="noopener noreferrer" class="drivo-browser__btn drivo-browser__btn--view" title="' . esc_attr__('Open', 'chillers-drive-gallery-for-google-drive') . '">';
+			echo '<div class="vaultbit-browser__grid-name">' . esc_html($file['name']) . '</div>';
+			echo '<div class="vaultbit-browser__grid-actions">';
+			echo '<a href="' . esc_url($view_url) . '" target="_blank" rel="noopener noreferrer" class="vaultbit-browser__btn vaultbit-browser__btn--view" title="' . esc_attr__('Open', 'vaultbit') . '">';
 			echo '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
 			echo '</a>';
 
 			if ('#' !== $dl_url) {
-				echo '<a href="' . esc_url($dl_url) . '" class="drivo-browser__btn drivo-browser__btn--download" title="' . esc_attr__('Download', 'chillers-drive-gallery-for-google-drive') . '">';
+				echo '<a href="' . esc_url($dl_url) . '" class="vaultbit-browser__btn vaultbit-browser__btn--download" title="' . esc_attr__('Download', 'vaultbit') . '">';
 				echo '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
 				echo '</a>';
 			}
@@ -270,7 +270,7 @@ class Drivo_File_Browser {
 			$path  = '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>';
 		}
 
-		return '<svg class="drivo-file-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' . esc_attr($color) . '" stroke-width="2" aria-hidden="true">' . $path . '</svg>';
+		return '<svg class="vaultbit-file-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' . esc_attr($color) . '" stroke-width="2" aria-hidden="true">' . $path . '</svg>';
 	}
 
 	/**
@@ -336,43 +336,43 @@ class Drivo_File_Browser {
 	 * @return string HTML output.
 	 */
 	private function render_error($message) {
-		return '<div class="drivo-error">' . esc_html($message) . '</div>';
+		return '<div class="vaultbit-error">' . esc_html($message) . '</div>';
 	}
 
 	/**
 	 * Enqueue frontend scripts and styles.
 	 *
-	 * Only loads on pages containing the drivo_browser shortcode.
+	 * Only loads on pages containing the vaultbit_browser shortcode.
 	 *
 	 * @return void
 	 */
 	public function enqueue_assets() {
 		global $post;
 
-		if (! is_a($post, 'WP_Post') || ! has_shortcode($post->post_content, 'drivo_browser')) {
+		if (! is_a($post, 'WP_Post') || ! has_shortcode($post->post_content, 'vaultbit_browser')) {
 			return;
 		}
 
 		wp_enqueue_style(
-			'drivo-browser',
-			DRIVO_URL . 'public/css/browser.css',
+			'vaultbit-browser',
+			VAULTBIT_URL . 'public/css/browser.css',
 			array(),
-			DRIVO_VERSION
+			VAULTBIT_VERSION
 		);
 
 		wp_enqueue_script(
-			'drivo-browser',
-			DRIVO_URL . 'public/js/browser.js',
+			'vaultbit-browser',
+			VAULTBIT_URL . 'public/js/browser.js',
 			array(),
-			DRIVO_VERSION,
+			VAULTBIT_VERSION,
 			true
 		);
 
 		wp_localize_script(
-			'drivo-browser',
-			'drivoData',
+			'vaultbit-browser',
+			'vaultbitData',
 			array(
-				'restUrl' => rest_url('drivo/v1/'),
+				'restUrl' => rest_url('vaultbit/v1/'),
 				'nonce'   => wp_create_nonce('wp_rest'),
 			)
 		);

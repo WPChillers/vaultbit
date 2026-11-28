@@ -1,12 +1,12 @@
 <?php
 
 /**
- * Main Drivo Plugin Class
+ * Main VaultBit Plugin Class
  *
  * Acts as the central hub of the plugin. Loads all dependencies,
  * registers hooks, and initializes sub-components using a singleton pattern.
  *
- * @package Drivo
+ * @package VaultBit
  * @since   1.0.0
  */
 
@@ -15,14 +15,14 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
-class Drivo {
+class VaultBit {
 
 	/**
 	 * Single instance of the class.
 	 *
-	 * Ensures only one instance of Drivo is loaded at any time.
+	 * Ensures only one instance of VaultBit is loaded at any time.
 	 *
-	 * @var Drivo|null
+	 * @var VaultBit|null
 	 */
 	private static $instance = null;
 
@@ -32,7 +32,7 @@ class Drivo {
 	 * If no instance exists, it creates one. This is the Singleton pattern —
 	 * it prevents multiple instances of the plugin running at the same time.
 	 *
-	 * @return Drivo
+	 * @return VaultBit
 	 */
 	public static function instance() {
 		if (is_null(self::$instance)) {
@@ -61,13 +61,13 @@ class Drivo {
 	 * @return void
 	 */
 	private function load_dependencies() {
-		require_once DRIVO_PATH . 'includes/class-drivo-admin.php';
-		require_once DRIVO_PATH . 'includes/class-drivo-auth.php';
-		require_once DRIVO_PATH . 'includes/class-drivo-api.php';
-		require_once DRIVO_PATH . 'includes/class-drivo-drive.php';
-		require_once DRIVO_PATH . 'includes/class-drivo-gallery.php';
-		require_once DRIVO_PATH . 'includes/class-drivo-file-browser.php';
-		require_once DRIVO_PATH . 'includes/class-drivo-blocks.php';
+		require_once VAULTBIT_PATH . 'includes/class-vaultbit-admin.php';
+		require_once VAULTBIT_PATH . 'includes/class-vaultbit-auth.php';
+		require_once VAULTBIT_PATH . 'includes/class-vaultbit-api.php';
+		require_once VAULTBIT_PATH . 'includes/class-vaultbit-drive.php';
+		require_once VAULTBIT_PATH . 'includes/class-vaultbit-gallery.php';
+		require_once VAULTBIT_PATH . 'includes/class-vaultbit-file-browser.php';
+		require_once VAULTBIT_PATH . 'includes/class-vaultbit-blocks.php';
 	}
 	/**
 	 * Register WordPress hooks.
@@ -79,10 +79,10 @@ class Drivo {
 	 */
 	private function init_hooks() {
 		// Register plugin activation hook
-		register_activation_hook(DRIVO_FILE, array($this, 'activate'));
+		register_activation_hook(VAULTBIT_FILE, array($this, 'activate'));
 
 		// Register plugin deactivation hook
-		register_deactivation_hook(DRIVO_FILE, array($this, 'deactivate'));
+		register_deactivation_hook(VAULTBIT_FILE, array($this, 'deactivate'));
 
 		// Initialize admin on WordPress init
 		add_action('init', array($this, 'init'));
@@ -98,7 +98,7 @@ class Drivo {
 	 */
 	public function activate() {
 		// Set a flag so we can redirect to welcome/setup page after activation
-		set_transient('drivo_activation_redirect', true, 30);
+		set_transient('vaultbit_activation_redirect', true, 30);
 	}
 
 	/**
@@ -111,7 +111,7 @@ class Drivo {
 	 */
 	public function deactivate() {
 		// Remove the activation redirect transient if it exists
-		delete_transient('drivo_activation_redirect');
+		delete_transient('vaultbit_activation_redirect');
 	}
 
 	/**
@@ -123,12 +123,12 @@ class Drivo {
 	 * @return void
 	 */
 	public function init() {
-		Drivo_Admin::instance();
-		Drivo_Auth::instance();
-		Drivo_API::instance();
-		Drivo_Drive::instance();
-		Drivo_Gallery::instance();
-		Drivo_File_Browser::instance();
-		Drivo_Blocks::instance();
+		VaultBit_Admin::instance();
+		VaultBit_Auth::instance();
+		VaultBit_API::instance();
+		VaultBit_Drive::instance();
+		VaultBit_Gallery::instance();
+		VaultBit_File_Browser::instance();
+		VaultBit_Blocks::instance();
 	}
 }

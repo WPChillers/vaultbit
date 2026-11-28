@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Plugin Name:       Drivo
- * Plugin URI:        https://wpchillers.com/drivo
+ * Plugin Name:       VaultBit
+ * Plugin URI:        https://wpchillers.com/vaultbit
  * Description:       Connect Google Drive with WordPress. Display files and folders as galleries, file browsers, and more.
  * Version:           1.1.1
  * Requires at least: 6.0
@@ -11,7 +11,7 @@
  * Author URI:        https://wpchillers.com
  * License:           GPL v2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       chillers-drive-gallery-for-google-drive
+ * Text Domain:       vaultbit
  */
 
 // Prevent direct file access
@@ -20,34 +20,34 @@ if (! defined('ABSPATH')) {
 }
 
 // Plugin version
-define('DRIVO_VERSION', '1.1.1');
+define('VAULTBIT_VERSION', '1.1.1');
 
 // Plugin base file path
-define('DRIVO_FILE', __FILE__);
+define('VAULTBIT_FILE', __FILE__);
 
 // Plugin directory path
-define('DRIVO_PATH', plugin_dir_path(__FILE__));
+define('VAULTBIT_PATH', plugin_dir_path(__FILE__));
 
 // Plugin directory URL
-define('DRIVO_URL', plugin_dir_url(__FILE__));
+define('VAULTBIT_URL', plugin_dir_url(__FILE__));
 
 // Plugin basename
-define('DRIVO_BASENAME', plugin_basename(__FILE__));
+define('VAULTBIT_BASENAME', plugin_basename(__FILE__));
 
 /**
  * Load the main plugin class.
  */
-require_once DRIVO_PATH . 'includes/class-drivo.php';
+require_once VAULTBIT_PATH . 'includes/class-vaultbit.php';
 
 /**
- * Returns the main instance of Drivo.
+ * Returns the main instance of VaultBit.
  *
- * @return Drivo
+ * @return VaultBit
  */
-function drivo()
+function vaultbit()
 {
-    return Drivo::instance();
+    return VaultBit::instance();
 }
 
 // Initialize the plugin
-drivo();
+vaultbit();

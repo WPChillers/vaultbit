@@ -1,21 +1,21 @@
 /**
- * Drivo File Browser Styles
+ * VaultBit File Browser Styles
  *
  * List and grid view styles for the frontend file browser.
- * Colors are exposed as CSS custom properties (--drivo-*) so themes/site
+ * Colors are exposed as CSS custom properties (--vaultbit-*) so themes/site
  * owners can override them. Light is the default. A dark palette applies
  * automatically when the visitor's OS/browser prefers dark mode; an
  * explicit signal from the active theme's own light/dark toggle (a class
  * or data attribute — see below) always takes priority over that guess.
  */
 
-.drivo-browser-wrap {
+.vaultbit-browser-wrap {
 	max-width: 1200px;
 	margin: 0 auto;
 	padding: 80px 20px;
 }
 /* Mode warning */
-.drivo-mode-warning {
+.vaultbit-mode-warning {
 	padding: 12px 16px;
 	background: #fffbeb;
 	border: 1px solid #f59e0b;
@@ -28,47 +28,47 @@
 }
 
 /* Browser container — theme colors, overridable by themes/site owners */
-.drivo-browser {
-	--drivo-bg: #fff;
-	--drivo-bg-subtle: #f9fafb;
-	--drivo-border: #e5e7eb;
-	--drivo-border-subtle: #f3f4f6;
-	--drivo-border-hover: #d1d5db;
-	--drivo-text: #111827;
-	--drivo-text-heading: #374151;
-	--drivo-text-muted: #6b7280;
-	--drivo-text-faint: #9ca3af;
-	--drivo-accent: #3b82f6;
-	--drivo-accent-hover: #2563eb;
-	--drivo-accent-soft: #eff6ff;
-	--drivo-success: #22c55e;
-	--drivo-success-soft: #f0fdf4;
+.vaultbit-browser {
+	--vaultbit-bg: #fff;
+	--vaultbit-bg-subtle: #f9fafb;
+	--vaultbit-border: #e5e7eb;
+	--vaultbit-border-subtle: #f3f4f6;
+	--vaultbit-border-hover: #d1d5db;
+	--vaultbit-text: #111827;
+	--vaultbit-text-heading: #374151;
+	--vaultbit-text-muted: #6b7280;
+	--vaultbit-text-faint: #9ca3af;
+	--vaultbit-accent: #3b82f6;
+	--vaultbit-accent-hover: #2563eb;
+	--vaultbit-accent-soft: #eff6ff;
+	--vaultbit-success: #22c55e;
+	--vaultbit-success-soft: #f0fdf4;
 
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-	border: 1px solid var(--drivo-border);
+	border: 1px solid var(--vaultbit-border);
 	border-radius: 8px;
 	overflow: hidden;
-	background: var(--drivo-bg);
-	color: var(--drivo-text);
+	background: var(--vaultbit-bg);
+	color: var(--vaultbit-text);
 }
 
 /* Automatic dark palette when the visitor's OS/browser prefers dark mode */
 @media (prefers-color-scheme: dark) {
-	.drivo-browser {
-		--drivo-bg: #1f2937;
-		--drivo-bg-subtle: #111827;
-		--drivo-border: #374151;
-		--drivo-border-subtle: #374151;
-		--drivo-border-hover: #4b5563;
-		--drivo-text: #f3f4f6;
-		--drivo-text-heading: #e5e7eb;
-		--drivo-text-muted: #9ca3af;
-		--drivo-text-faint: #6b7280;
-		--drivo-accent: #60a5fa;
-		--drivo-accent-hover: #3b82f6;
-		--drivo-accent-soft: #1e3a5f;
-		--drivo-success: #4ade80;
-		--drivo-success-soft: #14532d;
+	.vaultbit-browser {
+		--vaultbit-bg: #1f2937;
+		--vaultbit-bg-subtle: #111827;
+		--vaultbit-border: #374151;
+		--vaultbit-border-subtle: #374151;
+		--vaultbit-border-hover: #4b5563;
+		--vaultbit-text: #f3f4f6;
+		--vaultbit-text-heading: #e5e7eb;
+		--vaultbit-text-muted: #9ca3af;
+		--vaultbit-text-faint: #6b7280;
+		--vaultbit-accent: #60a5fa;
+		--vaultbit-accent-hover: #3b82f6;
+		--vaultbit-accent-soft: #1e3a5f;
+		--vaultbit-success: #4ade80;
+		--vaultbit-success-soft: #14532d;
 	}
 }
 
@@ -79,31 +79,31 @@
  * most WordPress themes, page builders, and dark-mode plugins — matched on
  * any ancestor element, not just <html>/<body>.
  */
-[data-theme="dark"] .drivo-browser,
-[data-theme-mode="dark"] .drivo-browser,
-[data-color-scheme="dark"] .drivo-browser,
-[data-bs-theme="dark"] .drivo-browser,
-.dark .drivo-browser,
-.dark-mode .drivo-browser,
-.dark-theme .drivo-browser,
-.theme-dark .drivo-browser,
-.mode-dark .drivo-browser,
-.is-dark .drivo-browser,
-.darkmode .drivo-browser {
-	--drivo-bg: #1f2937;
-	--drivo-bg-subtle: #111827;
-	--drivo-border: #374151;
-	--drivo-border-subtle: #374151;
-	--drivo-border-hover: #4b5563;
-	--drivo-text: #f3f4f6;
-	--drivo-text-heading: #e5e7eb;
-	--drivo-text-muted: #9ca3af;
-	--drivo-text-faint: #6b7280;
-	--drivo-accent: #60a5fa;
-	--drivo-accent-hover: #3b82f6;
-	--drivo-accent-soft: #1e3a5f;
-	--drivo-success: #4ade80;
-	--drivo-success-soft: #14532d;
+[data-theme="dark"] .vaultbit-browser,
+[data-theme-mode="dark"] .vaultbit-browser,
+[data-color-scheme="dark"] .vaultbit-browser,
+[data-bs-theme="dark"] .vaultbit-browser,
+.dark .vaultbit-browser,
+.dark-mode .vaultbit-browser,
+.dark-theme .vaultbit-browser,
+.theme-dark .vaultbit-browser,
+.mode-dark .vaultbit-browser,
+.is-dark .vaultbit-browser,
+.darkmode .vaultbit-browser {
+	--vaultbit-bg: #1f2937;
+	--vaultbit-bg-subtle: #111827;
+	--vaultbit-border: #374151;
+	--vaultbit-border-subtle: #374151;
+	--vaultbit-border-hover: #4b5563;
+	--vaultbit-text: #f3f4f6;
+	--vaultbit-text-heading: #e5e7eb;
+	--vaultbit-text-muted: #9ca3af;
+	--vaultbit-text-faint: #6b7280;
+	--vaultbit-accent: #60a5fa;
+	--vaultbit-accent-hover: #3b82f6;
+	--vaultbit-accent-soft: #1e3a5f;
+	--vaultbit-success: #4ade80;
+	--vaultbit-success-soft: #14532d;
 }
 
 /*
@@ -111,151 +111,151 @@
  * OS/browser's dark preference, since the theme's own choice (e.g.
  * data-theme="light") is more specific than a system-level guess.
  */
-[data-theme="light"] .drivo-browser,
-[data-theme-mode="light"] .drivo-browser,
-[data-color-scheme="light"] .drivo-browser,
-[data-bs-theme="light"] .drivo-browser,
-.light .drivo-browser,
-.light-mode .drivo-browser,
-.light-theme .drivo-browser,
-.theme-light .drivo-browser,
-.mode-light .drivo-browser,
-.is-light .drivo-browser,
-.lightmode .drivo-browser {
-	--drivo-bg: #fff;
-	--drivo-bg-subtle: #f9fafb;
-	--drivo-border: #e5e7eb;
-	--drivo-border-subtle: #f3f4f6;
-	--drivo-border-hover: #d1d5db;
-	--drivo-text: #111827;
-	--drivo-text-heading: #374151;
-	--drivo-text-muted: #6b7280;
-	--drivo-text-faint: #9ca3af;
-	--drivo-accent: #3b82f6;
-	--drivo-accent-hover: #2563eb;
-	--drivo-accent-soft: #eff6ff;
-	--drivo-success: #22c55e;
-	--drivo-success-soft: #f0fdf4;
+[data-theme="light"] .vaultbit-browser,
+[data-theme-mode="light"] .vaultbit-browser,
+[data-color-scheme="light"] .vaultbit-browser,
+[data-bs-theme="light"] .vaultbit-browser,
+.light .vaultbit-browser,
+.light-mode .vaultbit-browser,
+.light-theme .vaultbit-browser,
+.theme-light .vaultbit-browser,
+.mode-light .vaultbit-browser,
+.is-light .vaultbit-browser,
+.lightmode .vaultbit-browser {
+	--vaultbit-bg: #fff;
+	--vaultbit-bg-subtle: #f9fafb;
+	--vaultbit-border: #e5e7eb;
+	--vaultbit-border-subtle: #f3f4f6;
+	--vaultbit-border-hover: #d1d5db;
+	--vaultbit-text: #111827;
+	--vaultbit-text-heading: #374151;
+	--vaultbit-text-muted: #6b7280;
+	--vaultbit-text-faint: #9ca3af;
+	--vaultbit-accent: #3b82f6;
+	--vaultbit-accent-hover: #2563eb;
+	--vaultbit-accent-soft: #eff6ff;
+	--vaultbit-success: #22c55e;
+	--vaultbit-success-soft: #f0fdf4;
 }
 
 /* Toolbar */
-.drivo-browser__toolbar {
+.vaultbit-browser__toolbar {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	padding: 12px 16px;
-	border-bottom: 1px solid var(--drivo-border);
-	background: var(--drivo-bg-subtle);
+	border-bottom: 1px solid var(--vaultbit-border);
+	background: var(--vaultbit-bg-subtle);
 	gap: 12px;
 }
 
-.drivo-browser__search {
+.vaultbit-browser__search {
 	flex: 1;
 	padding: 8px 12px;
-	border: 1px solid var(--drivo-border);
+	border: 1px solid var(--vaultbit-border);
 	border-radius: 6px;
 	font-size: 13px;
-	color: var(--drivo-text-heading);
+	color: var(--vaultbit-text-heading);
 	outline: none;
-	background: var(--drivo-bg);
+	background: var(--vaultbit-bg);
 }
 
-.drivo-browser__search:focus {
-	border-color: var(--drivo-accent);
+.vaultbit-browser__search:focus {
+	border-color: var(--vaultbit-accent);
 	box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
 /* View toggle */
-.drivo-browser__view-toggle {
+.vaultbit-browser__view-toggle {
 	display: flex;
 	gap: 4px;
 }
 
-.drivo-browser__view-btn {
+.vaultbit-browser__view-btn {
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	width: 32px;
 	height: 32px;
-	border: 1px solid var(--drivo-border);
+	border: 1px solid var(--vaultbit-border);
 	border-radius: 6px;
-	background: var(--drivo-bg);
-	color: var(--drivo-text-faint);
+	background: var(--vaultbit-bg);
+	color: var(--vaultbit-text-faint);
 	cursor: pointer;
 	transition: all 0.2s ease;
 }
 
-.drivo-browser__view-btn:hover {
-	color: var(--drivo-text-heading);
-	border-color: var(--drivo-border-hover);
+.vaultbit-browser__view-btn:hover {
+	color: var(--vaultbit-text-heading);
+	border-color: var(--vaultbit-border-hover);
 }
 
-.drivo-browser__view-btn--active {
-	background: var(--drivo-accent);
-	border-color: var(--drivo-accent);
+.vaultbit-browser__view-btn--active {
+	background: var(--vaultbit-accent);
+	border-color: var(--vaultbit-accent);
 	color: #fff;
 }
 
-.drivo-browser__view-btn--active:hover {
-	background: var(--drivo-accent-hover);
-	border-color: var(--drivo-accent-hover);
+.vaultbit-browser__view-btn--active:hover {
+	background: var(--vaultbit-accent-hover);
+	border-color: var(--vaultbit-accent-hover);
 	color: #fff;
 }
 
 /* View containers */
-.drivo-browser__view {
+.vaultbit-browser__view {
 	display: none;
 }
 
-.drivo-browser__view--active {
+.vaultbit-browser__view--active {
 	display: block !important;
 }
 
-.drivo-browser__grid.drivo-browser__view--active {
+.vaultbit-browser__grid.vaultbit-browser__view--active {
 	display: grid !important;
 }
 
 /* List view */
-.drivo-browser__list-header {
+.vaultbit-browser__list-header {
 	display: grid;
 	grid-template-columns: 1fr 100px 80px 80px;
 	padding: 10px 16px;
 	font-size: 12px;
 	font-weight: 600;
-	color: var(--drivo-text-muted);
+	color: var(--vaultbit-text-muted);
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
-	border-bottom: 1px solid var(--drivo-border);
-	background: var(--drivo-bg-subtle);
+	border-bottom: 1px solid var(--vaultbit-border);
+	background: var(--vaultbit-bg-subtle);
 }
 
-.drivo-browser__list-row {
+.vaultbit-browser__list-row {
 	display: grid;
 	grid-template-columns: 1fr 100px 80px 80px;
 	padding: 10px 16px;
 	align-items: center;
-	border-bottom: 1px solid var(--drivo-border-subtle);
+	border-bottom: 1px solid var(--vaultbit-border-subtle);
 	transition: background 0.15s ease;
 }
 
-.drivo-browser__list-row:last-child {
+.vaultbit-browser__list-row:last-child {
 	border-bottom: none;
 }
 
-.drivo-browser__list-row:hover {
-	background: var(--drivo-bg-subtle);
+.vaultbit-browser__list-row:hover {
+	background: var(--vaultbit-bg-subtle);
 }
 
-.drivo-browser__list-row.drivo-hidden {
+.vaultbit-browser__list-row.vaultbit-hidden {
 	display: none;
 }
 
-.drivo-browser__file-name {
+.vaultbit-browser__file-name {
 	display: flex;
 	align-items: center;
 	gap: 10px;
 	font-size: 14px;
-	color: var(--drivo-text);
+	color: var(--vaultbit-text);
 	font-weight: 500;
 	min-width: 0;
 	white-space: nowrap;
@@ -263,20 +263,20 @@
 	text-overflow: ellipsis;
 }
 
-.drivo-browser__file-type,
-.drivo-browser__file-size {
+.vaultbit-browser__file-type,
+.vaultbit-browser__file-size {
 	font-size: 13px;
-	color: var(--drivo-text-muted);
+	color: var(--vaultbit-text-muted);
 }
 
-.drivo-browser__file-actions {
+.vaultbit-browser__file-actions {
 	display: flex;
 	gap: 6px;
 	align-items: center;
 }
 
 /* Grid view */
-.drivo-browser__grid {
+.vaultbit-browser__grid {
 	/* display: grid; */
 	grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
 	align-items: start;
@@ -284,41 +284,41 @@
 	padding: 16px;
 }
 
-.drivo-browser__grid-item {
+.vaultbit-browser__grid-item {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	padding: 16px 12px 12px;
-	border: 1px solid var(--drivo-border);
+	border: 1px solid var(--vaultbit-border);
 	border-radius: 8px;
 	text-align: center;
 	transition: all 0.2s ease;
 	cursor: default;
 }
 
-.drivo-browser__grid-item:hover {
-	border-color: var(--drivo-accent);
-	background: var(--drivo-accent-soft);
+.vaultbit-browser__grid-item:hover {
+	border-color: var(--vaultbit-accent);
+	background: var(--vaultbit-accent-soft);
 }
 
-.drivo-browser__grid-item.drivo-hidden {
+.vaultbit-browser__grid-item.vaultbit-hidden {
 	display: none;
 }
 
-.drivo-browser__grid-icon {
+.vaultbit-browser__grid-icon {
 	margin-bottom: 10px;
 }
 
-.drivo-browser__grid-icon svg {
+.vaultbit-browser__grid-icon svg {
 	width: 40px;
 	height: 40px;
 }
 
-.drivo-browser__grid-name {
+.vaultbit-browser__grid-name {
 	width: 100%;
 	min-width: 0;
 	font-size: 12px;
-	color: var(--drivo-text-heading);
+	color: var(--vaultbit-text-heading);
 	font-weight: 500;
 	word-break: normal;
 	overflow-wrap: break-word;
@@ -330,13 +330,13 @@
 	overflow: hidden;
 }
 
-.drivo-browser__grid-actions {
+.vaultbit-browser__grid-actions {
 	display: flex;
 	gap: 6px;
 }
 
 /* Action buttons */
-.drivo-browser__btn {
+.vaultbit-browser__btn {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -347,109 +347,109 @@
 	transition: all 0.2s ease;
 }
 
-.drivo-browser__btn--view {
-	background: var(--drivo-accent-soft);
-	color: var(--drivo-accent);
+.vaultbit-browser__btn--view {
+	background: var(--vaultbit-accent-soft);
+	color: var(--vaultbit-accent);
 }
 
-.drivo-browser__btn--view:hover {
-	background: var(--drivo-accent);
+.vaultbit-browser__btn--view:hover {
+	background: var(--vaultbit-accent);
 	color: #fff;
 }
 
-.drivo-browser__btn--download {
-	background: var(--drivo-success-soft);
-	color: var(--drivo-success);
+.vaultbit-browser__btn--download {
+	background: var(--vaultbit-success-soft);
+	color: var(--vaultbit-success);
 }
 
-.drivo-browser__btn--download:hover {
-	background: var(--drivo-success);
+.vaultbit-browser__btn--download:hover {
+	background: var(--vaultbit-success);
 	color: #fff;
 }
 
 /* File icon */
-.drivo-file-icon {
+.vaultbit-file-icon {
 	flex-shrink: 0;
 }
 
 /* Responsive */
 @media (max-width: 640px) {
-	.drivo-browser__list-header,
-	.drivo-browser__list-row {
+	.vaultbit-browser__list-header,
+	.vaultbit-browser__list-row {
 		grid-template-columns: 1fr 70px;
 	}
 
-	.drivo-browser__file-type,
-	.drivo-browser__file-size {
+	.vaultbit-browser__file-type,
+	.vaultbit-browser__file-size {
 		display: none;
 	}
 
-	.drivo-browser__grid {
+	.vaultbit-browser__grid {
 		grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
 	}
 }
 
 /* Breadcrumb navigation */
-.drivo-browser__breadcrumb {
+.vaultbit-browser__breadcrumb {
 	display: flex;
 	align-items: center;
 	gap: 6px;
 	padding: 10px 16px;
-	border-bottom: 1px solid var(--drivo-border);
-	background: var(--drivo-bg-subtle);
+	border-bottom: 1px solid var(--vaultbit-border);
+	background: var(--vaultbit-bg-subtle);
 	flex-wrap: wrap;
 }
 
-.drivo-browser__crumb {
+.vaultbit-browser__crumb {
 	font-size: 13px;
-	color: var(--drivo-accent);
+	color: var(--vaultbit-accent);
 	cursor: pointer;
 }
 
-.drivo-browser__crumb:hover {
+.vaultbit-browser__crumb:hover {
 	text-decoration: underline;
 }
 
-.drivo-browser__crumb--active {
-	color: var(--drivo-text-heading);
+.vaultbit-browser__crumb--active {
+	color: var(--vaultbit-text-heading);
 	font-weight: 500;
 	cursor: default;
 }
 
-.drivo-browser__crumb--active:hover {
+.vaultbit-browser__crumb--active:hover {
 	text-decoration: none;
 }
 
-.drivo-browser__crumb-sep {
+.vaultbit-browser__crumb-sep {
 	font-size: 13px;
-	color: var(--drivo-text-faint);
+	color: var(--vaultbit-text-faint);
 }
 
 /* Loading state */
-.drivo-browser__loading {
+.vaultbit-browser__loading {
 	padding: 32px 16px;
 	text-align: center;
-	color: var(--drivo-text-faint);
+	color: var(--vaultbit-text-faint);
 	font-size: 14px;
 }
 
 /* Empty state */
-.drivo-browser__empty {
+.vaultbit-browser__empty {
 	padding: 32px 16px;
 	text-align: center;
-	color: var(--drivo-text-faint);
+	color: var(--vaultbit-text-faint);
 	font-size: 14px;
 }
 
 /* Image thumbnail in file browser */
-.drivo-file-thumb {
+.vaultbit-file-thumb {
 	width: 40px;
 	height: 40px;
 	object-fit: cover;
 	border-radius: 4px;
 }
 
-.drivo-browser__grid-icon .drivo-file-thumb {
+.vaultbit-browser__grid-icon .vaultbit-file-thumb {
 	width: 80px;
 	height: 80px;
 	border-radius: 4px;

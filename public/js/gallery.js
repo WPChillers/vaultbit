@@ -1,5 +1,5 @@
 /**
- * Drivo Gallery
+ * VaultBit Gallery
  *
  * Initializes all galleries on the page and connects them
  * to the lightbox when an image is clicked.
@@ -11,12 +11,12 @@
 	 */
 	function initGalleries() {
 		// Initialize lightbox
-		if (window.DrivoLightbox) {
-			window.DrivoLightbox.init();
+		if (window.VaultBitLightbox) {
+			window.VaultBitLightbox.init();
 		}
 
 		// Find all gallery instances
-		var galleries = document.querySelectorAll('.drivo-gallery');
+		var galleries = document.querySelectorAll('.vaultbit-gallery');
 
 		galleries.forEach(function (gallery) {
 			initGallery(gallery);
@@ -31,7 +31,7 @@
 	 * @param {HTMLElement} gallery The gallery container element.
 	 */
 	function initGallery(gallery) {
-		var links = gallery.querySelectorAll('.drivo-gallery__link');
+		var links = gallery.querySelectorAll('.vaultbit-gallery__link');
 		var images = [];
 
 		// Build image list for lightbox
@@ -47,8 +47,8 @@
 			link.addEventListener('click', function (e) {
 				e.preventDefault();
 
-				if (window.DrivoLightbox) {
-					window.DrivoLightbox.open(images, index);
+				if (window.VaultBitLightbox) {
+					window.VaultBitLightbox.open(images, index);
 				}
 			});
 		});
