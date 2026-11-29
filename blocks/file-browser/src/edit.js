@@ -13,6 +13,7 @@ import apiFetch from '@wordpress/api-fetch';
 import { __ } from '@wordpress/i18n';
 
 import FolderBrowser from './components/FolderBrowser';
+import DriveFileIcon from '../../../admin/app/src/components/DriveFileIcon';
 
 /**
  * Get an icon (color + path) for a file based on its mime type.
@@ -76,28 +77,59 @@ function FileIcon({ item, size = 24 }) {
 				src={`${wpApiSettings.root}vaultbit/v1/drive/image?id=${item.id}&size=100&_wpnonce=${encodeURIComponent(wpApiSettings.nonce)}`}
 				alt=""
 				loading="lazy"
-				style={{ width: size, height: size, objectFit: 'cover', borderRadius: '4px' }}
+				style={size >= 56
+					? { width: '100%', height: '100%', objectFit: 'cover', borderRadius: '4px' }
+					: { width: size, height: size, objectFit: 'cover', borderRadius: '4px' }}
 			/>
 		);
 	}
 
-	const iconInfo = getFileIconInfo(item.mimeType);
-	return (
-		<svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={iconInfo.color} strokeWidth="2">
-			{iconInfo.icon}
-		</svg>
-	);
+	return <DriveFileIcon mimeType={item.mimeType} name={item.name} size={size} />;
 }
 
-export default function Edit({ attributes, setAttributes }) {
-	const { folderId, folderName } = attributes;
+export default function Edit({ setAttributes }) {
 	const blockProps = useBlockProps();
 
+	const [browserFolder, setBrowserFolder] = useState({ id: '', name: '' });
+	const [settingsLoading, setSettingsLoading] = useState(true);
+	const [folderSaveError, setFolderSaveError] = useState('');
 	const [contents, setContents] = useState([]);
 	const [loading, setLoading] = useState(false);
 	const [browsing, setBrowsing] = useState(false);
 	const [view, setView] = useState('grid');
 	const [previewError, setPreviewError] = useState(false);
+
+	/**
+	 * Load the shared File Browser folder used by shortcodes and frontend blocks.
+	 */
+	useEffect(() => {
+		let isCurrent = true;
+
+		apiFetch({ path: '/vaultbit/v1/browser/settings' })
+			.then((settings) => {
+				if (isCurrent) {
+					setBrowserFolder({
+						id: settings.folder_id || '',
+						name: settings.folder_name || '',
+					});
+				}
+			})
+			.catch((error) => {
+				console.error('VaultBit: Failed to load the configured browser folder', error);
+				if (isCurrent) {
+					setFolderSaveError(error.message || __('Unable to load the configured File Browser folder.', 'vaultbit'));
+				}
+			})
+			.finally(() => {
+				if (isCurrent) {
+					setSettingsLoading(false);
+				}
+			});
+
+		return () => {
+			isCurrent = false;
+		};
+	}, []);
 
 	/**
 	 * Load view preference from WordPress user meta.
@@ -115,57 +147,104 @@ export default function Edit({ attributes, setAttributes }) {
 	}, []);
 
 	/**
-	 * Fetch folder contents when folderId is set or changed.
+	 * Fetch folder contents when the configured browser folder changes.
 	 */
 	useEffect(() => {
-		if (!folderId) return;
+		if (!browserFolder.id) {
+			setContents([]);
+			return undefined;
+		}
 
+		let isCurrent = true;
 		setLoading(true);
 		setPreviewError(false);
+		setContents([]);
 
 		apiFetch({
-			path: `/vaultbit/v1/drive/contents?folder_id=${folderId}`,
+			path: `/vaultbit/v1/drive/contents?folder_id=${encodeURIComponent(browserFolder.id)}`,
 		})
 			.then((res) => {
+				if (!isCurrent) return;
 				const folders = (res.folders || []).map(item => ({ ...item, type: 'folder' }));
 				const files = (res.files || []).map(item => ({ ...item, type: 'file' }));
 				setContents([...folders, ...files]);
 			})
 			.catch((error) => {
+				if (!isCurrent) return;
 				console.error('VaultBit: Failed to load file browser preview', error);
 				setPreviewError(true);
 				setContents([]);
 			})
 			.finally(() => {
-				setLoading(false);
+				if (isCurrent) {
+					setLoading(false);
+				}
 			});
-	}, [folderId]);
+
+		return () => {
+			isCurrent = false;
+		};
+	}, [browserFolder.id]);
 
 	/**
-	 * Called when user navigates into a folder in FolderBrowser.
-	 * Saves folder to block attributes immediately.
+	 * Save the selected folder as the shared File Browser root.
 	 *
 	 * @param {Object} folder - Selected folder object { id, name }
 	 */
-	function handleFolderSelect(folder) {
-		setAttributes({
-			folderId: folder.id,
-			folderName: folder.name,
-		});
+	async function handleFolderSelect(folder) {
+		if (!folder.id || folder.id === 'root') {
+			return;
+		}
+
+		setFolderSaveError('');
+		try {
+			await apiFetch({
+				path: '/vaultbit/v1/browser/settings',
+				method: 'POST',
+				data: {
+					folder_id: folder.id,
+					folder_name: folder.name,
+				},
+			});
+			setBrowserFolder(folder);
+			setAttributes({
+				folderId: folder.id,
+				folderName: folder.name,
+			});
+			setBrowsing(false);
+		} catch (error) {
+			console.error('VaultBit: Failed to save the browser folder', error);
+			setFolderSaveError(error.message || __('Unable to save the File Browser folder. Please try again.', 'vaultbit'));
+		}
+	}
+
+	if (settingsLoading) {
+		return (
+			<div {...blockProps}>
+				<div className="vaultbit-block-preview__loading">
+					<Spinner />
+				</div>
+			</div>
+		);
 	}
 
 	// ─── No folder selected or browsing mode ─────────────────────────────────
-	if (!folderId || browsing) {
+	if (!browserFolder.id || browsing) {
 		return (
 			<div {...blockProps}>
 				<div className="vaultbit-block-header">
-					{__('📂 VaultBit File Browser', 'vaultbit-for-google-drive')}
+					{__('📂 VaultBit File Browser', 'vaultbit')}
 				</div>
 				<div className="vaultbit-block-browser-wrap">
+					{folderSaveError && (
+						<div className="vaultbit-block-preview__empty" role="alert">
+							{folderSaveError}
+						</div>
+					)}
 					<FolderBrowser
 						onSelect={handleFolderSelect}
-						selected={folderId}
-						onCancel={folderId ? () => setBrowsing(false) : null}
+						selected={browserFolder.id}
+						onCancel={browserFolder.id ? () => setBrowsing(false) : null}
 					/>
 				</div>
 			</div>
@@ -180,15 +259,21 @@ export default function Edit({ attributes, setAttributes }) {
 				{ /* Header */}
 				<div className="vaultbit-block-preview__header">
 					<span className="vaultbit-block-preview__folder-name">
-						{__('📂 VaultBit File Browser', 'vaultbit-for-google-drive')} &nbsp;/&nbsp; 📁 {folderName}
+						{__('📂 VaultBit File Browser', 'vaultbit')} &nbsp;/&nbsp; 📁 {browserFolder.name}
 					</span>
 					<Button
 						variant="tertiary"
 						onClick={() => setBrowsing(true)}
 					>
-						{__('Change Folder', 'vaultbit-for-google-drive')}
+						{__('Change Folder', 'vaultbit')}
 					</Button>
 				</div>
+
+				{folderSaveError && (
+					<div className="vaultbit-block-preview__empty" role="alert">
+						{folderSaveError}
+					</div>
+				)}
 
 				{ /* Loading state */}
 				{loading && (
@@ -199,7 +284,7 @@ export default function Edit({ attributes, setAttributes }) {
 
 				{!loading && previewError && (
 					<div className="vaultbit-block-preview__empty" role="alert">
-						{__('Unable to load this file browser preview. Please try again.', 'vaultbit-for-google-drive')}
+						{__('Unable to load this file browser preview. Please try again.', 'vaultbit')}
 					</div>
 				)}
 
@@ -212,8 +297,8 @@ export default function Edit({ attributes, setAttributes }) {
 									key={item.id}
 									className="vaultbit-block-preview__grid-item"
 								>
-									<span className="vaultbit-block-preview__file-icon">
-										<FileIcon item={item} size={28} />
+									<span className="vaultbit-block-preview__file-icon vaultbit-block-preview__file-icon--grid">
+										<FileIcon item={item} size={56} />
 									</span>
 									<span className="vaultbit-block-preview__file-name">
 										{item.name}
@@ -248,7 +333,7 @@ export default function Edit({ attributes, setAttributes }) {
 				{ /* Empty state */}
 				{!loading && !previewError && contents.length === 0 && (
 					<div className="vaultbit-block-preview__empty">
-						{__('No files found in this folder.', 'vaultbit-for-google-drive')}
+						{__('No files found in this folder.', 'vaultbit')}
 					</div>
 				)}
 

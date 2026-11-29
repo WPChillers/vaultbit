@@ -25,12 +25,13 @@
 	function initBrowser(browser) {
 		var folderId = browser.getAttribute('data-folder-id');
 		var rootId = browser.getAttribute('data-root-folder-id') || folderId;
-		var folderName = browser.getAttribute('data-folder-name') || __('Home', 'vaultbit-for-google-drive');
+		var folderName = browser.getAttribute('data-folder-name') || __('Home', 'vaultbit');
 		var restUrl = browser.getAttribute('data-rest-url');
 		var nonce = browser.getAttribute('data-nonce');
 
 		// Navigation history stack — [ { id, name }, ... ]
 		var history = [{ id: folderId, name: folderName }];
+		var latestFolderRequest = 0;
 
 		// View toggle elements
 		var viewBtns = browser.querySelectorAll('.vaultbit-browser__view-btn');
@@ -47,25 +48,36 @@
 		 * @param {string} id Folder ID to fetch.
 		 */
 		function fetchFolder(id, access) {
+			var requestId = ++latestFolderRequest;
 			showLoading();
 
 			var accessParam = access ? '&access=' + encodeURIComponent(access) : '';
 			fetch(restUrl + 'drive/contents?folder_id=' + encodeURIComponent(id) + '&root_id=' + encodeURIComponent(rootId) + accessParam, {
+				cache: 'no-store',
 				headers: {
 					'X-WP-Nonce': nonce,
 				},
 			})
 				.then(function (res) {
+					if (requestId !== latestFolderRequest) {
+						return null;
+					}
 					if (!res.ok) {
-						throw new Error(__('Failed to load files. Please try again.', 'vaultbit-for-google-drive'));
+						throw new Error(__('Failed to load files. Please try again.', 'vaultbit'));
 					}
 					return res.json();
 				})
 				.then(function (data) {
+					if (!data || requestId !== latestFolderRequest) {
+						return;
+					}
 					renderContents(data.folders || [], data.files || []);
 					renderBreadcrumb();
 				})
 				.catch(function (err) {
+					if (requestId !== latestFolderRequest) {
+						return;
+					}
 					console.error('VaultBit: Failed to fetch folder contents', err);
 					showError();
 				});
@@ -102,7 +114,7 @@
 			if (folders.length === 0 && files.length === 0) {
 				var empty = document.createElement('div');
 				empty.className = 'vaultbit-browser__empty';
-				empty.textContent = __('This folder is empty.', 'vaultbit-for-google-drive');
+				empty.textContent = __('This folder is empty.', 'vaultbit');
 				listView.appendChild(empty);
 				gridView.appendChild(empty.cloneNode(true));
 			}
@@ -122,7 +134,7 @@
 
 			var icon = getFileIcon(item, isFolder, rootId);
 			var size = item.size ? formatSize(item.size) : '—';
-			var type = isFolder ? __('Folder', 'vaultbit-for-google-drive') : getFileTypeLabel(item.mimeType);
+			var type = isFolder ? __('Folder', 'vaultbit') : getFileTypeLabel(item.mimeType);
 			var actions = isFolder ? '' : getFileActions(item);
 
 			row.innerHTML =
@@ -190,13 +202,13 @@
 				: '';
 
 			if (viewUrl) {
-				actions += '<a href="' + viewUrl + '" target="_blank" rel="noopener" class="vaultbit-browser__btn vaultbit-browser__btn--view" title="' + __('Open', 'vaultbit-for-google-drive') + '">' +
+				actions += '<a href="' + viewUrl + '" target="_blank" rel="noopener" class="vaultbit-browser__btn vaultbit-browser__btn--view" title="' + __('Open', 'vaultbit') + '">' +
 					'<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>' +
 					'</a>';
 			}
 
 			if (dlUrl) {
-				actions += '<a href="' + dlUrl + '" class="vaultbit-browser__btn vaultbit-browser__btn--download" title="' + __('Download', 'vaultbit-for-google-drive') + '">' +
+				actions += '<a href="' + dlUrl + '" class="vaultbit-browser__btn vaultbit-browser__btn--download" title="' + __('Download', 'vaultbit') + '">' +
 					'<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>' +
 					'</a>';
 			}
@@ -256,18 +268,18 @@
 		 */
 		function showLoading() {
 			var listHeader = listView.querySelector('.vaultbit-browser__list-header');
-			listView.innerHTML = '<div class="vaultbit-browser__loading">' + __('Loading...', 'vaultbit-for-google-drive') + '</div>';
+			listView.innerHTML = '<div class="vaultbit-browser__loading">' + __('Loading...', 'vaultbit') + '</div>';
 			if (listHeader) {
 				listView.insertBefore(listHeader, listView.firstChild);
 			}
-			gridView.innerHTML = '<div class="vaultbit-browser__loading">' + __('Loading...', 'vaultbit-for-google-drive') + '</div>';
+			gridView.innerHTML = '<div class="vaultbit-browser__loading">' + __('Loading...', 'vaultbit') + '</div>';
 		}
 
 		/**
 		 * Show error state.
 		 */
 		function showError() {
-			listView.innerHTML = '<div class="vaultbit-browser__empty">' + __('Failed to load files. Please try again.', 'vaultbit-for-google-drive') + '</div>';
+			listView.innerHTML = '<div class="vaultbit-browser__empty">' + __('Failed to load files. Please try again.', 'vaultbit') + '</div>';
 			gridView.innerHTML = '';
 		}
 
@@ -328,9 +340,7 @@
 	/**
 	 * Get file icon or thumbnail SVG.
 	 *
-	 * Shows a real thumbnail (via the image proxy) whenever Drive has
-	 * generated one — not just for images, but docs/PDFs/sheets too.
-	 * Falls back to a mime-type-specific icon when no thumbnail exists.
+	 * Shows image thumbnails and type badges for files without image previews.
 	 *
 	 * @param {Object}  item     File or folder object (id, mimeType, thumbnailLink).
 	 * @param {boolean} isFolder
@@ -338,38 +348,61 @@
 	 * @return {string}
 	 */
 	function getFileIcon(item, isFolder, rootId) {
-		var color, path;
 		var mime = item.mimeType;
 		var fileId = item.id;
 
-		// Show a real thumbnail whenever Drive has generated one
+		if (isFolder) {
+			return '<svg class="vaultbit-file-icon" xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" aria-hidden="true"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" fill="#d97706" stroke="none"/><rect x="2" y="8" width="20" height="12" rx="2" fill="#fbbf24" stroke="none"/></svg>';
+		}
+
+		// The proxy only serves image files.
 		if (!isFolder && item.thumbnailLink && fileId && rootId && item.vaultbit_image_access && mime && mime.indexOf('image/') === 0) {
 			var restBase = window.vaultbitData ? window.vaultbitData.restUrl : '';
 			var thumbUrl = restBase + 'drive/image?id=' + encodeURIComponent(fileId) + '&size=200&root_id=' + encodeURIComponent(rootId) + '&access=' + encodeURIComponent(item.vaultbit_image_access);
 			return '<img src="' + thumbUrl + '" alt="" class="vaultbit-file-thumb" loading="lazy" />';
 		}
 
-		if (isFolder) {
-			color = '#d97706';
-			path = '<path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" fill="#d97706" stroke="none"/><rect x="2" y="8" width="20" height="12" rx="2" fill="#fbbf24" stroke="none"/>';
-		} else if (mime && mime.indexOf('video/') === 0) {
-			color = '#8b5cf6';
-			path = '<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>';
-		} else if (mime === 'application/pdf') {
-			color = '#ef4444';
-			path = '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>';
-		} else if (mime && mime.indexOf('spreadsheet') !== -1) {
-			color = '#22c55e';
-			path = '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>';
-		} else if (mime && mime.indexOf('document') !== -1) {
-			color = '#3b82f6';
-			path = '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>';
-		} else {
-			color = '#6b7280';
-			path = '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>';
+		var type = getFileTypeInfo(mime, item.name);
+		return '<svg class="vaultbit-file-icon vaultbit-file-icon--type" xmlns="http://www.w3.org/2000/svg" width="36" height="42" viewBox="0 0 48 56" aria-hidden="true">' +
+			'<rect x="1" y="1" width="46" height="54" rx="9" fill="' + type.background + '"/>' +
+			'<path d="M14 6h13l9 9v20a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4Z" fill="#fff" stroke="' + type.color + '" stroke-width="2" stroke-linejoin="round"/>' +
+			'<path d="M27 6v9h9" fill="' + type.background + '" stroke="' + type.color + '" stroke-width="2" stroke-linejoin="round"/>' +
+			'<path d="M16 21h12M16 26h12M16 31h7" stroke="' + type.color + '" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>' +
+			'<rect x="7" y="40" width="34" height="11" rx="3.5" fill="' + type.color + '"/>' +
+			'<text x="24" y="47.7" fill="#fff" font-family="Arial,sans-serif" font-size="6.5" font-weight="700" text-anchor="middle">' + type.label + '</text>' +
+			'</svg>';
+	}
+
+	function getFileTypeInfo(mime, name) {
+		mime = (mime || '').toLowerCase();
+		var extension = ((name || '').split('.').pop() || '').toLowerCase();
+		var types = [
+			{ extensions: ['pdf'], mimeTypes: ['application/pdf'], label: 'PDF', color: '#dc2626', background: '#fef2f2' },
+			{ extensions: ['doc', 'docx', 'odt', 'rtf'], mimeTypes: ['document', 'wordprocessingml', 'msword', 'opendocument.text'], label: 'DOC', color: '#2563eb', background: '#eff6ff' },
+			{ extensions: ['xls', 'xlsx', 'ods', 'csv'], mimeTypes: ['spreadsheet', 'excel', 'opendocument.spreadsheet', 'csv'], label: 'XLS', color: '#15803d', background: '#f0fdf4' },
+			{ extensions: ['ppt', 'pptx', 'odp'], mimeTypes: ['presentation', 'powerpoint', 'opendocument.presentation'], label: 'PPT', color: '#c2410c', background: '#fff7ed' },
+			{ extensions: ['zip', 'rar', '7z', 'tar', 'gz'], mimeTypes: ['zip', 'compressed', 'archive'], label: 'ZIP', color: '#7c3aed', background: '#f5f3ff' },
+			{ extensions: ['txt', 'md', 'log'], mimeTypes: ['text/plain', 'markdown'], label: 'TXT', color: '#475569', background: '#f1f5f9' },
+		];
+
+		for (var i = 0; i < types.length; i++) {
+			if (types[i].extensions.indexOf(extension) !== -1
+				|| types[i].mimeTypes.some(function (value) { return mime.indexOf(value) !== -1; })) {
+				return types[i];
+			}
 		}
 
-		return '<svg class="vaultbit-file-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="2">' + path + '</svg>';
+		if (mime.indexOf('image/') === 0 || ['svg', 'webp', 'png', 'jpg', 'jpeg', 'gif'].indexOf(extension) !== -1) {
+			return { label: 'IMG', color: '#0891b2', background: '#ecfeff' };
+		}
+		if (mime.indexOf('video/') === 0) {
+			return { label: 'VIDEO', color: '#7c3aed', background: '#f5f3ff' };
+		}
+		if (mime.indexOf('audio/') === 0) {
+			return { label: 'AUDIO', color: '#d97706', background: '#fffbeb' };
+		}
+
+		return { label: 'FILE', color: '#64748b', background: '#f1f5f9' };
 	}
 
 
@@ -380,15 +413,15 @@
 	 * @return {string}
 	 */
 	function getFileTypeLabel(mime) {
-		if (!mime) { return __('File', 'vaultbit-for-google-drive'); }
-		if (mime === 'application/pdf') { return __('PDF', 'vaultbit-for-google-drive'); }
-		if (mime.indexOf('image/') === 0) { return __('Image', 'vaultbit-for-google-drive'); }
-		if (mime.indexOf('video/') === 0) { return __('Video', 'vaultbit-for-google-drive'); }
-		if (mime.indexOf('audio/') === 0) { return __('Audio', 'vaultbit-for-google-drive'); }
-		if (mime.indexOf('spreadsheet') !== -1) { return __('Spreadsheet', 'vaultbit-for-google-drive'); }
-		if (mime.indexOf('document') !== -1) { return __('Document', 'vaultbit-for-google-drive'); }
-		if (mime.indexOf('presentation') !== -1) { return __('Presentation', 'vaultbit-for-google-drive'); }
-		return __('File', 'vaultbit-for-google-drive');
+		if (!mime) { return __('File', 'vaultbit'); }
+		if (mime === 'application/pdf') { return __('PDF', 'vaultbit'); }
+		if (mime.indexOf('image/') === 0) { return __('Image', 'vaultbit'); }
+		if (mime.indexOf('video/') === 0) { return __('Video', 'vaultbit'); }
+		if (mime.indexOf('audio/') === 0) { return __('Audio', 'vaultbit'); }
+		if (mime.indexOf('spreadsheet') !== -1) { return __('Spreadsheet', 'vaultbit'); }
+		if (mime.indexOf('document') !== -1) { return __('Document', 'vaultbit'); }
+		if (mime.indexOf('presentation') !== -1) { return __('Presentation', 'vaultbit'); }
+		return __('File', 'vaultbit');
 	}
 
 	/**

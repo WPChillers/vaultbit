@@ -30,7 +30,7 @@ const FileBrowser = () => {
 			});
 
 			if (!response.ok) {
-				throw new Error(__('Unable to load file browser settings.', 'vaultbit-for-google-drive'));
+				throw new Error(__('Unable to load file browser settings.', 'vaultbit'));
 			}
 
 			const data = await response.json();
@@ -41,7 +41,7 @@ const FileBrowser = () => {
 			}
 		} catch (error) {
 			console.error('VaultBit: Failed to load browser settings', error);
-			setError(error.message || __('Unable to load file browser settings.', 'vaultbit-for-google-drive'));
+			setError(error.message || __('Unable to load file browser settings.', 'vaultbit'));
 		} finally {
 			setIsLoading(false);
 		}
@@ -73,13 +73,13 @@ const FileBrowser = () => {
 
 			const data = await response.json();
 			if (!response.ok || !data.saved) {
-				throw new Error(data.message || __('Unable to save file browser settings.', 'vaultbit-for-google-drive'));
+				throw new Error(data.message || __('Unable to save file browser settings.', 'vaultbit'));
 			}
 
 			setSavedFolder(selectedFolder);
 		} catch (error) {
 			console.error('VaultBit: Failed to save browser settings', error);
-			setError(error.message || __('Unable to save file browser settings.', 'vaultbit-for-google-drive'));
+			setError(error.message || __('Unable to save file browser settings.', 'vaultbit'));
 		} finally {
 			setIsSaving(false);
 		}
@@ -98,7 +98,7 @@ const FileBrowser = () => {
 	if (isLoading) {
 		return (
 			<div className="vb-flex vb-items-center vb-justify-center vb-py-20">
-				<div className="vb-text-gray-400 vb-text-sm">{__('Loading...', 'vaultbit-for-google-drive')}</div>
+				<div className="vb-text-gray-400 vb-text-sm">{__('Loading...', 'vaultbit')}</div>
 			</div>
 		);
 	}
@@ -109,10 +109,10 @@ const FileBrowser = () => {
 			{ /* Folder Browser */}
 			<div className="vb-bg-white vb-rounded-lg vb-border vb-border-gray-200 vb-p-8 vb-mb-6">
 				<h2 className="vb-text-lg vb-font-semibold vb-text-gray-800 vb-mt-0 vb-mb-2">
-					{__('File Browser Settings', 'vaultbit-for-google-drive')}
+					{__('File Browser Settings', 'vaultbit')}
 				</h2>
 				<p className="vb-text-gray-500 vb-text-sm vb-mb-4">
-					{__('Browse and select a Google Drive folder to display as a file browser.', 'vaultbit-for-google-drive')}
+					{__('Browse and select a Google Drive folder to display as a file browser.', 'vaultbit')}
 				</p>
 				{error && <div className="vb-text-red-600 vb-text-sm vb-mb-4" role="alert">{error}</div>}
 
@@ -140,7 +140,7 @@ const FileBrowser = () => {
 						disabled={!selectedFolder.id || isSaving}
 						className="vb-bg-blue-600 vb-text-white vb-border-0 vb-rounded vb-px-6 vb-py-2 vb-text-sm vb-cursor-pointer hover:vb-bg-blue-700 disabled:vb-opacity-50 disabled:vb-cursor-not-allowed"
 					>
-						{isSaving ? __('Saving...', 'vaultbit-for-google-drive') : __('Save Settings', 'vaultbit-for-google-drive')}
+						{isSaving ? __('Saving...', 'vaultbit') : __('Save Settings', 'vaultbit')}
 					</button>
 				</div>
 			</div>
@@ -149,10 +149,10 @@ const FileBrowser = () => {
 			{savedFolder.id && (
 				<div className="vb-bg-white vb-rounded-lg vb-border vb-border-gray-200 vb-p-8">
 					<h2 className="vb-text-lg vb-font-semibold vb-text-gray-800 vb-mt-0 vb-mb-2">
-						{__('Use File Browser', 'vaultbit-for-google-drive')}
+						{__('Use File Browser', 'vaultbit')}
 					</h2>
 					<p className="vb-text-gray-500 vb-text-sm vb-mb-4">
-						{__('Copy this shortcode and paste it into any page or post.', 'vaultbit-for-google-drive')}
+						{__('Copy this shortcode and paste it into any page or post.', 'vaultbit')}
 					</p>
 
 					<div className="vb-flex vb-items-center vb-gap-3">
@@ -164,7 +164,7 @@ const FileBrowser = () => {
 							onClick={handleCopy}
 							className="vb-bg-gray-800 vb-text-white vb-border-0 vb-rounded vb-px-4 vb-py-2 vb-text-sm vb-cursor-pointer hover:vb-bg-gray-900 vb-whitespace-nowrap"
 						>
-							{copied ? __('✓ Copied!', 'vaultbit-for-google-drive') : __('Copy', 'vaultbit-for-google-drive')}
+							{copied ? __('✓ Copied!', 'vaultbit') : __('Copy', 'vaultbit')}
 						</button>
 					</div>
 				</div>

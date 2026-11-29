@@ -77,24 +77,34 @@ class VaultBit_Gallery {
 			'vaultbit_gallery'
 		);
 
+		$display_mode = get_option('vaultbit_display_mode', '');
+
 		// Show warning if block mode is active (skip if called from block renderer)
-		if (get_option('vaultbit_display_mode') === 'block' && empty($atts['_from_block'])) {
-			return '<div class="vaultbit-mode-warning">⚠️ ' . esc_html(__('This shortcode is disabled because VaultBit is set to Block mode. Please use the VaultBit Gallery block instead, or switch to Shortcode mode in VaultBit settings.', 'vaultbit-for-google-drive')) . '</div>';
+		if ('block' === $display_mode && empty($atts['_from_block'])) {
+			return '<div class="vaultbit-mode-warning">⚠️ ' . esc_html(__('This shortcode is disabled because VaultBit is set to Block mode. Please use the VaultBit Gallery block instead, or switch to Shortcode mode in VaultBit settings.', 'vaultbit')) . '</div>';
+		}
+
+		if ('shortcode' !== $display_mode && empty($atts['_from_block'])) {
+			return $this->render_error(__('Select Shortcode mode in VaultBit settings to use this shortcode.', 'vaultbit'));
+		}
+
+		if ('block' !== $display_mode && ! empty($atts['_from_block'])) {
+			return '';
 		}
 
 		$saved_folder_id = (string) get_option('vaultbit_gallery_folder_id', '');
 		$folder_id = empty($atts['folder_id']) ? $saved_folder_id : sanitize_text_field($atts['folder_id']);
 
 		if (empty($saved_folder_id) || empty($folder_id)) {
-			return $this->render_error(__('Choose a Gallery folder in VaultBit settings first.', 'vaultbit-for-google-drive'));
+			return $this->render_error(__('Choose a Gallery folder in VaultBit settings first.', 'vaultbit'));
 		}
 
 		if ($folder_id !== $saved_folder_id) {
-			return $this->render_error(__('This shortcode can only display the configured Gallery folder.', 'vaultbit-for-google-drive'));
+			return $this->render_error(__('This shortcode can only display the configured Gallery folder.', 'vaultbit'));
 		}
 
 		if (! VaultBit_Auth::instance()->is_connected()) {
-			return $this->render_error(__('Google Drive is not connected.', 'vaultbit-for-google-drive'));
+			return $this->render_error(__('Google Drive is not connected.', 'vaultbit'));
 		}
 
 		$images = VaultBit_Drive::instance()->get_images($folder_id);
@@ -104,7 +114,7 @@ class VaultBit_Gallery {
 		}
 
 		if (empty($images)) {
-			return $this->render_error(__('No images found in this folder.', 'vaultbit-for-google-drive'));
+			return $this->render_error(__('No images found in this folder.', 'vaultbit'));
 		}
 
 		$atts['folder_id'] = $folder_id;
@@ -211,7 +221,7 @@ class VaultBit_Gallery {
 			VAULTBIT_VERSION,
 			true
 		);
-		wp_set_script_translations('vaultbit-lightbox', 'vaultbit-for-google-drive');
+		wp_set_script_translations('vaultbit-lightbox', 'vaultbit');
 
 		wp_enqueue_script(
 			'vaultbit-gallery',

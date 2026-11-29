@@ -1,8 +1,7 @@
 /**
  * VaultBit Gallery Block — Save
  *
- * Returns null because the block is rendered server-side via shortcode.
- * The actual output is handled by PHP using the saved attributes.
+ * Stores fallback markup; PHP suppresses this block when Shortcode mode is active.
  */
 
 import { useBlockProps } from '@wordpress/block-editor';

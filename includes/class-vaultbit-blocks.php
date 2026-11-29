@@ -52,6 +52,24 @@ class VaultBit_Blocks {
 	 */
 	private function init_hooks() {
 		add_action('init', array($this, 'register_blocks'), 20);
+		add_filter('pre_render_block', array($this, 'suppress_blocks_outside_block_mode'), 10, 2);
+	}
+
+	/**
+	 * Prevent saved block fallback markup from running when Block mode is inactive.
+	 *
+	 * @param string|null $pre_render   Existing pre-rendered block content.
+	 * @param array       $parsed_block Parsed block data.
+	 * @return string|null
+	 */
+	public function suppress_blocks_outside_block_mode($pre_render, $parsed_block) {
+		if ('block' === get_option('vaultbit_display_mode', '')
+			|| empty($parsed_block['blockName'])
+			|| ! in_array($parsed_block['blockName'], array('vaultbit/gallery', 'vaultbit/file-browser'), true)) {
+			return $pre_render;
+		}
+
+		return '';
 	}
 
 	/**
@@ -102,7 +120,7 @@ class VaultBit_Blocks {
 		}
 
 		foreach ($block->editor_script_handles as $handle) {
-			wp_set_script_translations($handle, 'vaultbit-for-google-drive');
+			wp_set_script_translations($handle, 'vaultbit');
 		}
 	}
 
@@ -131,9 +149,7 @@ class VaultBit_Blocks {
 	 * @return string Rendered HTML output.
 	 */
 	public function render_file_browser_block($attributes) {
-		$folder_id = ! empty($attributes['folderId'])
-			? sanitize_text_field($attributes['folderId'])
-			: (string) get_option('vaultbit_browser_folder_id', '');
+		$folder_id = (string) get_option('vaultbit_browser_folder_id', '');
 
 		return do_shortcode('[vaultbit_browser folder_id="' . esc_attr($folder_id) . '" _from_block="1"]');
 	}

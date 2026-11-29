@@ -5,7 +5,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
-PLUGIN_NAME="vaultbit-for-google-drive"
+PLUGIN_NAME="vaultbit"
 VERSION="${1:-$(sed -n 's/^Stable tag:[[:space:]]*//p' readme.txt | head -n 1 | tr -d '\r')}"
 VERSION="${VERSION:-1.0.0}"
 if [[ ! "$VERSION" =~ ^[0-9]+(\.[0-9]+){0,3}([A-Za-z0-9.-]*)$ ]]; then

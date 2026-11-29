@@ -65,13 +65,13 @@ class VaultBit_Drive {
 		$access_token = $this->get_access_token();
 
 		if (! $access_token) {
-			return new WP_Error('vaultbit_not_connected', __('Google Drive is not connected.', 'vaultbit-for-google-drive'));
+			return new WP_Error('vaultbit_not_connected', __('Google Drive is not connected.', 'vaultbit'));
 		}
 
 		// Sanitize folder ID before using in query
 		$folder_id = sanitize_text_field($folder_id);
 		if (! preg_match('/^[A-Za-z0-9_-]{1,256}$/D', $folder_id)) {
-			return new WP_Error('vaultbit_invalid_folder', __('Invalid Google Drive folder ID.', 'vaultbit-for-google-drive'));
+			return new WP_Error('vaultbit_invalid_folder', __('Invalid Google Drive folder ID.', 'vaultbit'));
 		}
 
 		// Build query — list files inside the folder
@@ -107,12 +107,12 @@ class VaultBit_Drive {
 			);
 
 			if (is_wp_error($response) || 200 !== wp_remote_retrieve_response_code($response)) {
-				return new WP_Error('vaultbit_api_error', __('Unable to load Google Drive files.', 'vaultbit-for-google-drive'));
+				return new WP_Error('vaultbit_api_error', __('Unable to load Google Drive files.', 'vaultbit'));
 			}
 
 			$body = json_decode(wp_remote_retrieve_body($response), true);
 			if (! is_array($body) || isset($body['error'])) {
-				return new WP_Error('vaultbit_api_error', __('Unable to load Google Drive files.', 'vaultbit-for-google-drive'));
+				return new WP_Error('vaultbit_api_error', __('Unable to load Google Drive files.', 'vaultbit'));
 			}
 
 			$page_files = isset($body['files']) && is_array($body['files']) ? $body['files'] : array();
@@ -166,13 +166,13 @@ class VaultBit_Drive {
 		$access_token = $this->get_access_token();
 
 		if (! $access_token) {
-			return new WP_Error('vaultbit_not_connected', __('Google Drive is not connected.', 'vaultbit-for-google-drive'));
+			return new WP_Error('vaultbit_not_connected', __('Google Drive is not connected.', 'vaultbit'));
 		}
 
 		// Sanitize parent ID before using in query
 		$parent_id = sanitize_text_field($parent_id);
 		if ('root' !== $parent_id && ! preg_match('/^[A-Za-z0-9_-]{1,256}$/D', $parent_id)) {
-			return new WP_Error('vaultbit_invalid_folder', __('Invalid Google Drive folder ID.', 'vaultbit-for-google-drive'));
+			return new WP_Error('vaultbit_invalid_folder', __('Invalid Google Drive folder ID.', 'vaultbit'));
 		}
 
 		$query = sprintf(
@@ -200,13 +200,13 @@ class VaultBit_Drive {
 		);
 
 		if (is_wp_error($response) || 200 !== wp_remote_retrieve_response_code($response)) {
-			return new WP_Error('vaultbit_api_error', __('Unable to load Google Drive folders.', 'vaultbit-for-google-drive'));
+			return new WP_Error('vaultbit_api_error', __('Unable to load Google Drive folders.', 'vaultbit'));
 		}
 
 		$body = json_decode(wp_remote_retrieve_body($response), true);
 
 		if (! is_array($body) || isset($body['error'])) {
-			return new WP_Error('vaultbit_api_error', __('Unable to load Google Drive folders.', 'vaultbit-for-google-drive'));
+			return new WP_Error('vaultbit_api_error', __('Unable to load Google Drive folders.', 'vaultbit'));
 		}
 
 		return isset($body['files']) ? $body['files'] : array();
@@ -223,13 +223,13 @@ class VaultBit_Drive {
 		$access_token = $this->get_access_token();
 
 		if (! $access_token) {
-			return new WP_Error('vaultbit_not_connected', __('Google Drive is not connected.', 'vaultbit-for-google-drive'));
+			return new WP_Error('vaultbit_not_connected', __('Google Drive is not connected.', 'vaultbit'));
 		}
 
 		// Sanitize file ID
 		$file_id = sanitize_text_field($file_id);
 		if (! preg_match('/^[A-Za-z0-9_-]{1,256}$/D', $file_id)) {
-			return new WP_Error('vaultbit_invalid_file', __('Invalid Google Drive file ID.', 'vaultbit-for-google-drive'));
+			return new WP_Error('vaultbit_invalid_file', __('Invalid Google Drive file ID.', 'vaultbit'));
 		}
 
 		if ($parent_id && preg_match('/^[A-Za-z0-9_-]{1,256}$/D', $parent_id)) {
@@ -256,13 +256,13 @@ class VaultBit_Drive {
 		);
 
 		if (is_wp_error($response) || 200 !== wp_remote_retrieve_response_code($response)) {
-			return new WP_Error('vaultbit_api_error', __('Unable to load Google Drive file details.', 'vaultbit-for-google-drive'));
+			return new WP_Error('vaultbit_api_error', __('Unable to load Google Drive file details.', 'vaultbit'));
 		}
 
 		$body = json_decode(wp_remote_retrieve_body($response), true);
 
 		if (! is_array($body) || isset($body['error'])) {
-			return new WP_Error('vaultbit_api_error', __('Unable to load Google Drive file details.', 'vaultbit-for-google-drive'));
+			return new WP_Error('vaultbit_api_error', __('Unable to load Google Drive file details.', 'vaultbit'));
 		}
 
 		return $body;

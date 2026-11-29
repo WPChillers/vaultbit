@@ -25,11 +25,11 @@ const DisconnectModal = ({ onDisconnectOnly, onFullReset, onCancel, isLoading })
 			<div className="vb-flex vb-items-center vb-gap-3 vb-mb-2">
 				<span className="vb-text-2xl">⚠️</span>
 				<h3 className="vb-text-lg vb-font-semibold vb-text-gray-800 vb-m-0">
-					{__('Disconnect Google Drive?', 'vaultbit-for-google-drive')}
+					{__('Disconnect Google Drive?', 'vaultbit')}
 				</h3>
 			</div>
 			<p className="vb-text-sm vb-text-gray-500 vb-mb-5">
-				{__('Choose how you want to disconnect:', 'vaultbit-for-google-drive')}
+				{__('Choose how you want to disconnect:', 'vaultbit')}
 			</p>
 
 			{/* Option 1 — Disconnect Only */}
@@ -41,11 +41,11 @@ const DisconnectModal = ({ onDisconnectOnly, onFullReset, onCancel, isLoading })
 				<div className="vb-flex vb-items-center vb-gap-2 vb-mb-1">
 					<span className="vb-text-lg">🔌</span>
 					<span className="vb-font-medium vb-text-gray-800 vb-text-sm">
-						{__('Disconnect Only', 'vaultbit-for-google-drive')}
+						{__('Disconnect Only', 'vaultbit')}
 					</span>
 				</div>
 				<p className="vb-text-xs vb-text-gray-500 vb-m-0 vb-pl-7">
-					{__('Removes the connection but keeps your Client ID and Secret saved. You can reconnect anytime with one click.', 'vaultbit-for-google-drive')}
+					{__('Removes the connection but keeps your Client ID and Secret saved. You can reconnect anytime with one click.', 'vaultbit')}
 				</p>
 			</button>
 
@@ -58,11 +58,11 @@ const DisconnectModal = ({ onDisconnectOnly, onFullReset, onCancel, isLoading })
 				<div className="vb-flex vb-items-center vb-gap-2 vb-mb-1">
 					<span className="vb-text-lg">🗑️</span>
 					<span className="vb-font-medium vb-text-red-600 vb-text-sm">
-						{__('Full Reset', 'vaultbit-for-google-drive')}
+						{__('Full Reset', 'vaultbit')}
 					</span>
 				</div>
 				<p className="vb-text-xs vb-text-gray-500 vb-m-0 vb-pl-7">
-					{__('Removes everything — connection and your Google Cloud credentials. You will need to enter your Client ID and Secret again to reconnect.', 'vaultbit-for-google-drive')}
+					{__('Removes everything — connection and your Google Cloud credentials. You will need to enter your Client ID and Secret again to reconnect.', 'vaultbit')}
 				</p>
 			</button>
 
@@ -73,7 +73,7 @@ const DisconnectModal = ({ onDisconnectOnly, onFullReset, onCancel, isLoading })
 					disabled={isLoading}
 					className="vb-text-sm vb-text-gray-400 hover:vb-text-gray-600 vb-bg-transparent vb-border-0 vb-cursor-pointer vb-transition-colors"
 				>
-					{__('Cancel', 'vaultbit-for-google-drive')}
+					{__('Cancel', 'vaultbit')}
 				</button>
 			</div>
 
@@ -102,13 +102,13 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 	const [errorMessage, setErrorMessage] = useState('');
 
 	const authErrorMessages = {
-		access_denied: __('Google access was denied. Allow access to connect your Drive.', 'vaultbit-for-google-drive'),
-		redirect_uri_mismatch: __('The redirect URI does not match the one configured in Google Cloud.', 'vaultbit-for-google-drive'),
-		invalid_state: __('The sign-in request expired or could not be verified. Please try again.', 'vaultbit-for-google-drive'),
-		token_exchange_failed: __('Google could not complete the connection. Check your credentials and try again.', 'vaultbit-for-google-drive'),
+		access_denied: __('Google access was denied. Allow access to connect your Drive.', 'vaultbit'),
+		redirect_uri_mismatch: __('The redirect URI does not match the one configured in Google Cloud.', 'vaultbit'),
+		invalid_state: __('The sign-in request expired or could not be verified. Please try again.', 'vaultbit'),
+		token_exchange_failed: __('Google could not complete the connection. Check your credentials and try again.', 'vaultbit'),
 	};
 
-	const formatAuthError = (code) => authErrorMessages[code] || __('Google authorization failed. Please try again.', 'vaultbit-for-google-drive');
+	const formatAuthError = (code) => authErrorMessages[code] || __('Google authorization failed. Please try again.', 'vaultbit');
 
 	useEffect(() => {
 		initPage();
@@ -135,7 +135,7 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 			]);
 
 			if (!statusRes.ok || !uriRes.ok) {
-				throw new Error(__('Unable to load VaultBit connection settings.', 'vaultbit-for-google-drive'));
+				throw new Error(__('Unable to load VaultBit connection settings.', 'vaultbit'));
 			}
 
 			const status = await statusRes.json();
@@ -157,7 +157,7 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 			}
 		} catch (error) {
 			console.error('VaultBit: Failed to initialize connect page', error);
-			setErrorMessage(error.message || __('Unable to load VaultBit connection settings.', 'vaultbit-for-google-drive'));
+			setErrorMessage(error.message || __('Unable to load VaultBit connection settings.', 'vaultbit'));
 		} finally {
 			setIsLoading(false);
 		}
@@ -184,10 +184,10 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 			});
 			const data = await response.json();
 			if (data.url) setAuthUrl(data.url);
-			else setErrorMessage(data.message || __('Unable to start Google authorization.', 'vaultbit-for-google-drive'));
+			else setErrorMessage(data.message || __('Unable to start Google authorization.', 'vaultbit'));
 		} catch (error) {
 			console.error('VaultBit: Failed to prefetch auth URL', error);
-			setErrorMessage(error.message || __('Unable to start Google authorization.', 'vaultbit-for-google-drive'));
+			setErrorMessage(error.message || __('Unable to start Google authorization.', 'vaultbit'));
 		}
 	};
 
@@ -274,7 +274,7 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 			const data = await response.json();
 
 			if (!response.ok || !data.saved) {
-				throw new Error(data.message || __('Unable to save Google Cloud credentials.', 'vaultbit-for-google-drive'));
+				throw new Error(data.message || __('Unable to save Google Cloud credentials.', 'vaultbit'));
 			}
 
 			if (data.saved) {
@@ -287,7 +287,7 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 			}
 		} catch (error) {
 			console.error('VaultBit: Failed to save credentials', error);
-			setErrorMessage(error.message || __('Unable to save Google Cloud credentials.', 'vaultbit-for-google-drive'));
+			setErrorMessage(error.message || __('Unable to save Google Cloud credentials.', 'vaultbit'));
 		} finally {
 			setSavingCredentials(false);
 		}
@@ -307,7 +307,7 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 			});
 			const data = await response.json();
 			if (!response.ok || !data.disconnected) {
-				throw new Error(data.message || __('Unable to disconnect Google Drive.', 'vaultbit-for-google-drive'));
+				throw new Error(data.message || __('Unable to disconnect Google Drive.', 'vaultbit'));
 			}
 
 			setErrorMessage('');
@@ -318,7 +318,7 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 			succeeded = true;
 		} catch (error) {
 			console.error('VaultBit: Failed to disconnect', error);
-			setErrorMessage(error.message || __('Unable to disconnect Google Drive.', 'vaultbit-for-google-drive'));
+			setErrorMessage(error.message || __('Unable to disconnect Google Drive.', 'vaultbit'));
 		} finally {
 			setModalLoading(false);
 			if (succeeded) setShowModal(false);
@@ -339,7 +339,7 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 			});
 			const data = await response.json();
 			if (!response.ok || !data.reset) {
-				throw new Error(data.message || __('Unable to reset VaultBit settings.', 'vaultbit-for-google-drive'));
+				throw new Error(data.message || __('Unable to reset VaultBit settings.', 'vaultbit'));
 			}
 
 			setErrorMessage('');
@@ -353,7 +353,7 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 			succeeded = true;
 		} catch (error) {
 			console.error('VaultBit: Failed to reset', error);
-			setErrorMessage(error.message || __('Unable to reset VaultBit settings.', 'vaultbit-for-google-drive'));
+			setErrorMessage(error.message || __('Unable to reset VaultBit settings.', 'vaultbit'));
 		} finally {
 			setModalLoading(false);
 			if (succeeded) setShowModal(false);
@@ -377,14 +377,14 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 			});
 			const data = await response.json();
 			if (!response.ok || data.mode !== mode) {
-				throw new Error(data.message || __('Unable to save the display mode.', 'vaultbit-for-google-drive'));
+				throw new Error(data.message || __('Unable to save the display mode.', 'vaultbit'));
 			}
 
 			setErrorMessage('');
 			onDisplayModeChange(mode);
 		} catch (error) {
 			console.error('VaultBit: Failed to save display mode', error);
-			setErrorMessage(error.message || __('Unable to save the display mode.', 'vaultbit-for-google-drive'));
+			setErrorMessage(error.message || __('Unable to save the display mode.', 'vaultbit'));
 		} finally {
 			setSavingMode(false);
 		}
@@ -393,7 +393,7 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 	if (isLoading) {
 		return (
 			<div className="vb-flex vb-items-center vb-justify-center vb-py-20">
-				<div className="vb-text-gray-400 vb-text-sm">{__('Loading...', 'vaultbit-for-google-drive')}</div>
+				<div className="vb-text-gray-400 vb-text-sm">{__('Loading...', 'vaultbit')}</div>
 			</div>
 		);
 	}
@@ -437,28 +437,28 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 							</div>
 							<span
 								className="vb-absolute vb-bottom-0 vb-right-0 vb-w-3.5 vb-h-3.5 vb-bg-green-500 vb-border-2 vb-border-white vb-rounded-full"
-								title={__('Connected', 'vaultbit-for-google-drive')}
+								title={__('Connected', 'vaultbit')}
 							></span>
 						</div>
 						<div>
 							<h2 className="vb-text-lg vb-font-semibold vb-text-gray-800 vb-m-0">
-								{user?.name || __('Google Drive', 'vaultbit-for-google-drive')}
+								{user?.name || __('Google Drive', 'vaultbit')}
 							</h2>
 							<p className="vb-text-sm vb-text-green-600 vb-m-0">
-								{user?.email || __('Connected', 'vaultbit-for-google-drive')}
+								{user?.email || __('Connected', 'vaultbit')}
 							</p>
 						</div>
 					</div>
 
 					<p className="vb-text-gray-600 vb-text-sm vb-mb-6">
-						{__('Your Google Drive is connected. You can now display your files and folders on your WordPress site.', 'vaultbit-for-google-drive')}
+						{__('Your Google Drive is connected. You can now display your files and folders on your WordPress site.', 'vaultbit')}
 					</p>
 
 					<button
 						onClick={() => setShowModal(true)}
 						className="vb-bg-red-50 vb-text-red-600 vb-border vb-border-red-200 vb-rounded vb-px-4 vb-py-2 vb-text-sm vb-cursor-pointer hover:vb-bg-red-100"
 					>
-						{__('Disconnect Google Drive', 'vaultbit-for-google-drive')}
+						{__('Disconnect Google Drive', 'vaultbit')}
 					</button>
 				</div>
 
@@ -469,11 +469,11 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 					<div className="vb-flex vb-items-center vb-gap-3 vb-mb-2">
 						<span className="vb-text-2xl">📁</span>
 						<h2 className="vb-text-lg vb-font-semibold vb-text-gray-800 vb-m-0">
-							{__('Connect Google Drive', 'vaultbit-for-google-drive')}
+							{__('Connect Google Drive', 'vaultbit')}
 						</h2>
 					</div>
 					<p className="vb-text-sm vb-text-gray-500 vb-mb-8">
-						{__('Enter your Google Cloud credentials to get started.', 'vaultbit-for-google-drive')}
+						{__('Enter your Google Cloud credentials to get started.', 'vaultbit')}
 					</p>
 
 					{/* Step 1 — Redirect URI */}
@@ -481,11 +481,11 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 						<div className="vb-flex vb-items-center vb-gap-2 vb-mb-1">
 							<span className="vb-w-5 vb-h-5 vb-rounded-full vb-bg-blue-600 vb-text-white vb-text-xs vb-flex vb-items-center vb-justify-center vb-font-medium vb-shrink-0">1</span>
 							<label className="vb-text-sm vb-font-medium vb-text-gray-700">
-								{__('Copy this Redirect URI', 'vaultbit-for-google-drive')}
+								{__('Copy this Redirect URI', 'vaultbit')}
 							</label>
 						</div>
 						<p className="vb-text-xs vb-text-gray-400 vb-mb-2 vb-pl-7">
-							{__('Add this URI in your Google Cloud Console under Authorized redirect URIs.', 'vaultbit-for-google-drive')}
+							{__('Add this URI in your Google Cloud Console under Authorized redirect URIs.', 'vaultbit')}
 						</p>
 						<div className="vb-flex vb-gap-2 vb-pl-7">
 							<input
@@ -498,7 +498,7 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 								onClick={handleCopyUri}
 								className="vb-bg-gray-100 vb-border vb-border-gray-200 vb-text-gray-600 vb-rounded vb-px-3 vb-py-2 vb-text-sm vb-cursor-pointer hover:vb-bg-gray-200 vb-shrink-0 vb-transition-colors"
 							>
-								{copied ? __('✓ Copied', 'vaultbit-for-google-drive') : __('Copy', 'vaultbit-for-google-drive')}
+								{copied ? __('✓ Copied', 'vaultbit') : __('Copy', 'vaultbit')}
 							</button>
 						</div>
 					</div>
@@ -508,19 +508,19 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 						<div className="vb-flex vb-items-center vb-gap-2 vb-mb-1">
 							<span className="vb-w-5 vb-h-5 vb-rounded-full vb-bg-blue-600 vb-text-white vb-text-xs vb-flex vb-items-center vb-justify-center vb-font-medium vb-shrink-0">2</span>
 							<label className="vb-text-sm vb-font-medium vb-text-gray-700">
-								{__('Enter your Google Cloud credentials', 'vaultbit-for-google-drive')}
+								{__('Enter your Google Cloud credentials', 'vaultbit')}
 							</label>
 						</div>
 						<p className="vb-text-xs vb-text-gray-400 vb-mb-3 vb-pl-7">
-							{__('Need your Client ID and Secret? If you are familiar with Google Cloud,', 'vaultbit-for-google-drive')}{' '}
+							{__('Need your Client ID and Secret? If you are familiar with Google Cloud,', 'vaultbit')}{' '}
 							<a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer" className="vb-text-blue-500 hover:vb-underline">
-								{__('go directly to Credentials', 'vaultbit-for-google-drive')}
+								{__('go directly to Credentials', 'vaultbit')}
 							</a>
-							{__('New to this?', 'vaultbit-for-google-drive')}{' '}
+							{__('New to this?', 'vaultbit')}{' '}
 							<a href="https://wpchillers.com/how-to-connect-google-drive-to-wordpress-with-vaultbit/" target="_blank" rel="noopener noreferrer" className="vb-text-blue-500 hover:vb-underline">
-								{__('follow our step-by-step setup guide', 'vaultbit-for-google-drive')}
+								{__('follow our step-by-step setup guide', 'vaultbit')}
 							</a>
-							{' '}{__('— it takes about 10 minutes.', 'vaultbit-for-google-drive')}
+							{' '}{__('— it takes about 10 minutes.', 'vaultbit')}
 						</p>
 
 						<div className="vb-pl-7 vb-flex vb-flex-col vb-gap-3">
@@ -528,7 +528,7 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 							{/* Client ID */}
 							<div>
 								<label className="vb-block vb-text-xs vb-text-gray-500 vb-mb-1">
-									{__('Client ID', 'vaultbit-for-google-drive')}
+									{__('Client ID', 'vaultbit')}
 								</label>
 								<input
 									type="text"
@@ -543,14 +543,14 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 							<div>
 								<div className="vb-flex vb-items-center vb-justify-between vb-mb-1">
 									<label className="vb-block vb-text-xs vb-text-gray-500">
-										{__('Client Secret', 'vaultbit-for-google-drive')}
+										{__('Client Secret', 'vaultbit')}
 									</label>
 									{hasCredentials && !changingSecret && (
 										<button
 											onClick={() => setChangingSecret(true)}
 											className="vb-text-xs vb-text-blue-500 hover:vb-underline vb-bg-transparent vb-border-0 vb-cursor-pointer vb-p-0"
 										>
-											{__('Change secret', 'vaultbit-for-google-drive')}
+											{__('Change secret', 'vaultbit')}
 										</button>
 									)}
 									{changingSecret && (
@@ -558,14 +558,14 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 											onClick={() => { setChangingSecret(false); setClientSecret(''); }}
 											className="vb-text-xs vb-text-gray-400 hover:vb-text-gray-600 vb-bg-transparent vb-border-0 vb-cursor-pointer vb-p-0"
 										>
-											{__('Cancel', 'vaultbit-for-google-drive')}
+											{__('Cancel', 'vaultbit')}
 										</button>
 									)}
 								</div>
 
 								{hasCredentials && !changingSecret ? (
 									<p className="vb-text-xs vb-text-green-600 vb-mb-1">
-										{__('✓ Secret already saved', 'vaultbit-for-google-drive')}
+										{__('✓ Secret already saved', 'vaultbit')}
 									</p>
 								) : (
 									<input
@@ -591,7 +591,7 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 									}
 									className="vb-bg-gray-800 vb-text-white vb-border-0 vb-rounded vb-px-4 vb-py-2 vb-text-sm vb-cursor-pointer hover:vb-bg-gray-700 disabled:vb-opacity-50 disabled:vb-cursor-not-allowed vb-transition-colors"
 								>
-									{savingCredentials ? __('Saving...', 'vaultbit-for-google-drive') : credentialsSaved ? __('✓ Saved', 'vaultbit-for-google-drive') : __('Save Credentials', 'vaultbit-for-google-drive')}
+									{savingCredentials ? __('Saving...', 'vaultbit') : credentialsSaved ? __('✓ Saved', 'vaultbit') : __('Save Credentials', 'vaultbit')}
 								</button>
 
 								{/* Reset everything — escape hatch if credentials are wrong */}
@@ -600,7 +600,7 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 										onClick={handleFullReset}
 										className="vb-text-xs vb-text-red-500 hover:vb-text-red-700 vb-bg-transparent vb-border-0 vb-cursor-pointer vb-transition-colors"
 									>
-										{__('Reset everything', 'vaultbit-for-google-drive')}
+										{__('Reset everything', 'vaultbit')}
 									</button>
 								)}
 							</div>
@@ -614,7 +614,7 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 							<div className="vb-flex vb-items-center vb-gap-2 vb-mb-1">
 								<span className="vb-w-5 vb-h-5 vb-rounded-full vb-bg-blue-600 vb-text-white vb-text-xs vb-flex vb-items-center vb-justify-center vb-font-medium vb-shrink-0">3</span>
 								<label className="vb-text-sm vb-font-medium vb-text-gray-700">
-									{__('Connect your Google Drive', 'vaultbit-for-google-drive')}
+									{__('Connect your Google Drive', 'vaultbit')}
 								</label>
 							</div>
 							<div className="vb-pl-7">
@@ -623,7 +623,7 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 									onMouseEnter={handlePrefetchAuthUrl}
 									className="vb-bg-blue-600 vb-text-white vb-border-0 vb-rounded vb-px-6 vb-py-2 vb-text-sm vb-cursor-pointer hover:vb-bg-blue-700 vb-transition-colors"
 								>
-									{__('Connect Google Drive', 'vaultbit-for-google-drive')}
+									{__('Connect Google Drive', 'vaultbit')}
 								</button>
 							</div>
 						</div>
@@ -636,10 +636,10 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 			{isConnected && (
 				<div className="vb-bg-white vb-rounded-lg vb-border vb-border-gray-200 vb-p-8">
 					<h3 className="vb-text-base vb-font-semibold vb-text-gray-800 vb-m-0 vb-mb-2">
-						{__('How would you like to display content?', 'vaultbit-for-google-drive')}
+						{__('How would you like to display content?', 'vaultbit')}
 					</h3>
 					<p className="vb-text-sm vb-text-gray-500 vb-mb-6">
-						{__('Choose how you want to add Google Drive content to your pages and posts.', 'vaultbit-for-google-drive')}
+						{__('Choose how you want to add Google Drive content to your pages and posts.', 'vaultbit')}
 					</p>
 
 					<div className="vb-grid vb-grid-cols-2 vb-gap-4">
@@ -658,14 +658,14 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 								<rect x="13" y="13" width="6" height="6" rx="1.5" fill="#fff" />
 							</svg>
 							<div className="vb-font-medium vb-text-gray-800 vb-text-sm vb-mb-1">
-								{__('Gutenberg Block', 'vaultbit-for-google-drive')}
+								{__('Gutenberg Block', 'vaultbit')}
 							</div>
 							<div className="vb-text-xs vb-text-gray-500">
-								{__('Add content using the block editor. Search for "VaultBit" in the block inserter.', 'vaultbit-for-google-drive')}
+								{__('Add content using the block editor. Search for "VaultBit" in the block inserter.', 'vaultbit')}
 							</div>
 							{displayMode === 'block' && (
 								<div className="vb-mt-3 vb-text-xs vb-text-blue-600 vb-font-medium">
-									{__('✓ Currently selected', 'vaultbit-for-google-drive')}
+									{__('✓ Currently selected', 'vaultbit')}
 								</div>
 							)}
 						</button>
@@ -682,14 +682,14 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 								<polyline points="9 8 5 12 9 16" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
 							</svg>
 							<div className="vb-font-medium vb-text-gray-800 vb-text-sm vb-mb-1">
-								{__('Shortcode', 'vaultbit-for-google-drive')}
+								{__('Shortcode', 'vaultbit')}
 							</div>
 							<div className="vb-text-xs vb-text-gray-500">
-								{__('Use shortcodes to embed content anywhere. Configure from the Gallery and File Browser tabs.', 'vaultbit-for-google-drive')}
+								{__('Use shortcodes to embed content anywhere. Configure from the Gallery and File Browser tabs.', 'vaultbit')}
 							</div>
 							{displayMode === 'shortcode' && (
 								<div className="vb-mt-3 vb-text-xs vb-text-blue-600 vb-font-medium">
-									{__('✓ Currently selected', 'vaultbit-for-google-drive')}
+									{__('✓ Currently selected', 'vaultbit')}
 								</div>
 							)}
 						</button>
@@ -702,9 +702,9 @@ const Connect = ({ displayMode, onDisplayModeChange }) => {
 							<span className="vb-text-base vb-leading-none vb-shrink-0">💡</span>
 							<p className="vb-text-xs vb-text-blue-700 vb-m-0">
 								{displayMode === 'block' ? (
-									__('How to use: Open any page or post → Click + → Search "VaultBit Gallery" or "VaultBit File Browser" → Select a folder.', 'vaultbit-for-google-drive')
+									__('How to use: Open any page or post → Click + → Search "VaultBit Gallery" or "VaultBit File Browser" → Select a folder.', 'vaultbit')
 								) : (
-									__('How to use: Go to Gallery or File Browser tab → Select a folder → Copy the shortcode → Paste in any page or post.', 'vaultbit-for-google-drive')
+									__('How to use: Go to Gallery or File Browser tab → Select a folder → Copy the shortcode → Paste in any page or post.', 'vaultbit')
 								)}
 							</p>
 						</div>

@@ -14,13 +14,14 @@
  */
 import { useState, useEffect } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
+import DriveFileIcon from './DriveFileIcon';
 
 const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = false }) => {
 	const [folders, setFolders] = useState([]);
 	const [files, setFiles] = useState([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState('');
-	const [history, setHistory] = useState([{ id: 'root', name: __('My Drive', 'vaultbit-for-google-drive') }]);
+	const [history, setHistory] = useState([{ id: 'root', name: __('My Drive', 'vaultbit') }]);
 	const [view, setView] = useState('grid');
 
 	useEffect(() => {
@@ -95,7 +96,7 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 				);
 				const data = await response.json();
 				if (!response.ok) {
-					throw new Error(data.message || __('Failed to load folders. Please try again.', 'vaultbit-for-google-drive'));
+					throw new Error(data.message || __('Failed to load folders. Please try again.', 'vaultbit'));
 				}
 				setFolders(data.folders || []);
 				setFiles(data.files || []);
@@ -108,7 +109,7 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 					).then(async (response) => {
 						const data = await response.json();
 						if (!response.ok) {
-							throw new Error(data.message || __('Failed to load folders. Please try again.', 'vaultbit-for-google-drive'));
+							throw new Error(data.message || __('Failed to load folders. Please try again.', 'vaultbit'));
 						}
 						return data;
 					}),
@@ -118,7 +119,7 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 					).then(async (response) => {
 						const data = await response.json();
 						if (!response.ok) {
-							throw new Error(data.message || __('Failed to load folder images. Please try again.', 'vaultbit-for-google-drive'));
+							throw new Error(data.message || __('Failed to load folder images. Please try again.', 'vaultbit'));
 						}
 						return data;
 					}),
@@ -133,13 +134,13 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 				);
 				const data = await response.json();
 				if (!response.ok) {
-					throw new Error(data.message || __('Failed to load folders. Please try again.', 'vaultbit-for-google-drive'));
+					throw new Error(data.message || __('Failed to load folders. Please try again.', 'vaultbit'));
 				}
 				setFolders(data.folders || []);
 				setFiles([]);
 			}
 		} catch (err) {
-			setError(__('Failed to load folders. Please try again.', 'vaultbit-for-google-drive'));
+			setError(__('Failed to load folders. Please try again.', 'vaultbit'));
 		} finally {
 			setIsLoading(false);
 		}
@@ -233,7 +234,7 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 					<button
 						onClick={() => saveViewPreference('grid')}
 						className={`vb-w-7 vb-h-7 vb-flex vb-items-center vb-justify-center vb-rounded vb-border-0 vb-cursor-pointer ${view === 'grid' ? 'vb-bg-blue-600 vb-text-white' : 'vb-bg-white vb-text-gray-400 vb-border vb-border-gray-200'}`}
-						title={__('Grid view', 'vaultbit-for-google-drive')}
+						title={__('Grid view', 'vaultbit')}
 					>
 						<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
 							<rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
@@ -243,7 +244,7 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 					<button
 						onClick={() => saveViewPreference('list')}
 						className={`vb-w-7 vb-h-7 vb-flex vb-items-center vb-justify-center vb-rounded vb-border-0 vb-cursor-pointer ${view === 'list' ? 'vb-bg-blue-600 vb-text-white' : 'vb-bg-white vb-text-gray-400 vb-border vb-border-gray-200'}`}
-						title={__('List view', 'vaultbit-for-google-drive')}
+						title={__('List view', 'vaultbit')}
 					>
 						<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
 							<line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" />
@@ -259,7 +260,7 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 
 				{isLoading && (
 					<div className="vb-flex vb-items-center vb-justify-center vb-py-10">
-						<span className="vb-text-gray-400 vb-text-sm">{__('Loading...', 'vaultbit-for-google-drive')}</span>
+						<span className="vb-text-gray-400 vb-text-sm">{__('Loading...', 'vaultbit')}</span>
 					</div>
 				)}
 
@@ -273,8 +274,8 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 							<path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" fill="#9ca3af" />
 							<rect x="2" y="8" width="20" height="12" rx="2" fill="#e5e7eb" />
 						</svg>
-						<span className="vb-text-gray-400 vb-text-sm">{__('This folder has no sub-folders.', 'vaultbit-for-google-drive')}</span>
-						<span className="vb-text-gray-400 vb-text-xs">{__('You can select this folder using the button above.', 'vaultbit-for-google-drive')}</span>
+						<span className="vb-text-gray-400 vb-text-sm">{__('This folder has no sub-folders.', 'vaultbit')}</span>
+						<span className="vb-text-gray-400 vb-text-xs">{__('You can select this folder using the button above.', 'vaultbit')}</span>
 					</div>
 				)}
 
@@ -304,13 +305,12 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 									</div>
 								))}
 								{files.map((file) => {
-									const iconInfo = getFileIconInfo(file.mimeType);
 									return (
 										<div
 											key={file.id}
 											className="vb-flex vb-flex-col vb-items-center vb-gap-1 vb-p-2 vb-rounded-lg vb-border vb-border-transparent vb-opacity-70"
 										>
-											{file.thumbnailLink ? (
+											{file.mimeType && file.mimeType.indexOf('image/') === 0 && file.thumbnailLink ? (
 												<img
 													src={`${vaultbitAdminData.restUrl}drive/image?id=${encodeURIComponent(file.id)}&size=100&_wpnonce=${encodeURIComponent(vaultbitAdminData.nonce)}`}
 													alt={file.name}
@@ -318,9 +318,7 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 													referrerPolicy="no-referrer"
 												/>
 											) : (
-												<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke={iconInfo.color} strokeWidth="2">
-													{iconInfo.icon}
-												</svg>
+												<DriveFileIcon mimeType={file.mimeType} name={file.name} size={36} />
 											)}
 											<span className="vb-text-xs vb-text-gray-600 vb-text-center vb-break-words vb-leading-tight vb-line-clamp-2 vb-w-full vb-min-w-0">
 												{file.name}
@@ -346,19 +344,18 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 											<span className="vb-text-sm vb-text-gray-700 vb-truncate">{folder.name}</span>
 										</div>
 										{selected === folder.id && (
-											<span className="vb-text-xs vb-text-blue-600 vb-ml-2 vb-shrink-0">{__('✓ Selected', 'vaultbit-for-google-drive')}</span>
+											<span className="vb-text-xs vb-text-blue-600 vb-ml-2 vb-shrink-0">{__('✓ Selected', 'vaultbit')}</span>
 										)}
 									</div>
 								))}
 								{files.map((file) => {
-									const iconInfo = getFileIconInfo(file.mimeType);
 									return (
 										<div
 											key={file.id}
 											className="vb-flex vb-items-center vb-px-3 vb-py-2 vb-rounded vb-opacity-70"
 										>
 											<div className="vb-flex vb-items-center vb-gap-2 vb-flex-1 vb-min-w-0">
-												{file.thumbnailLink ? (
+												{file.mimeType && file.mimeType.indexOf('image/') === 0 && file.thumbnailLink ? (
 													<img
 														src={`${vaultbitAdminData.restUrl}drive/image?id=${encodeURIComponent(file.id)}&size=100&_wpnonce=${encodeURIComponent(vaultbitAdminData.nonce)}`}
 														alt={file.name}
@@ -366,9 +363,7 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 														referrerPolicy="no-referrer"
 													/>
 												) : (
-													<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={iconInfo.color} strokeWidth="2">
-														{iconInfo.icon}
-													</svg>
+													<DriveFileIcon mimeType={file.mimeType} name={file.name} size={18} />
 												)}
 												<span className="vb-text-sm vb-text-gray-500 vb-truncate">{file.name}</span>
 											</div>
@@ -384,7 +379,7 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 			{ /* Helper text */}
 			<div className="vb-px-4 vb-py-2 vb-bg-gray-50 vb-border-t vb-border-gray-200">
 				<span className="vb-text-xs vb-text-gray-400">
-					{__('Single click to select • Double click to open', 'vaultbit-for-google-drive')}
+					{__('Single click to select • Double click to open', 'vaultbit')}
 				</span>
 			</div>
 		</div>

@@ -72,7 +72,7 @@ The admin app uses `@wordpress/scripts` (webpack). Run `npm run start:admin` for
 
 == Installation ==
 
-1. Upload the `vaultbit-for-google-drive` folder to the `/wp-content/plugins/` directory, or install directly from the WordPress plugin repository.
+1. Upload the `vaultbit` folder to the `/wp-content/plugins/` directory, or install directly from the WordPress plugin repository.
 2. Activate the plugin through the **Plugins** menu in WordPress.
 3. Go to **VaultBit** in the WordPress admin menu.
 4. Follow the Connect page instructions to set up your Google Cloud credentials.
