@@ -5,10 +5,16 @@
 	"scripts": {
 		"start": "wp-scripts start blocks/gallery/src/index.js --output-path=blocks/gallery/build",
 		"start:browser": "wp-scripts start blocks/file-browser/src/index.js --output-path=blocks/file-browser/build",
-		"build": "wp-scripts build blocks/gallery/src/index.js --output-path=blocks/gallery/build && wp-scripts build blocks/file-browser/src/index.js --output-path=blocks/file-browser/build"
+		"start:admin": "cd admin/app && wp-scripts start --source-path=admin/app/src --output-path=build",
+		"build": "wp-scripts build blocks/gallery/src/index.js --output-path=blocks/gallery/build && wp-scripts build blocks/file-browser/src/index.js --output-path=blocks/file-browser/build && cd admin/app && wp-scripts build --source-path=admin/app/src --output-path=build",
+		"package": "bash build-release.sh"
 	},
 	"devDependencies": {
-		"@wordpress/scripts": "^30.0.0"
+		"@wordpress/scripts": "^30.0.0",
+		"autoprefixer": "^10.4.27",
+		"postcss": "^8.5.8",
+		"sass": "^1.97.3",
+		"tailwindcss": "^3.4.19"
 	},
 	"dependencies": {
 		"@wordpress/blocks": "^13.0.0",

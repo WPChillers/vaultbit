@@ -60,23 +60,15 @@ No other third-party or external services are used.
 
 == Source Code ==
 
-Human-readable source code for all compiled JavaScript and CSS is included in this plugin:
-
-* `admin/app/src/` — React admin settings app (compiled to `admin/app/build/`)
-* `blocks/gallery/src/` — Gallery Gutenberg block (compiled to `blocks/gallery/build/`)
-* `blocks/file-browser/src/` — File Browser Gutenberg block (compiled to `blocks/file-browser/build/`)
+The human-readable source code and build configuration are maintained in the public repository:
 
 Public repository: https://github.com/wpchillers/vaultbit
 
 **Building from source:**
 
-Admin app — run from the `admin/app` directory:
-`npm install` then `npm run build`
+The plugin package includes the compiled JavaScript and CSS required to run the admin app and Gutenberg blocks. To rebuild these assets, run `npm ci` and `npm run build` from the plugin root directory.
 
-Gutenberg blocks — run from the plugin root directory:
-`npm install` then `npm run build`
-
-Both use `@wordpress/scripts` (webpack). Run `npm run start` for development with hot reload.
+The admin app uses `@wordpress/scripts` (webpack). Run `npm run start:admin` for admin development with hot reload. The Gutenberg block development scripts are `npm run start` and `npm run start:browser`.
 
 == Installation ==
 
