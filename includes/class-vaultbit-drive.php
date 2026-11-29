@@ -120,7 +120,24 @@ class VaultBit_Drive {
 			$page_token = isset($body['nextPageToken']) ? $body['nextPageToken'] : '';
 		} while ($page_token && (0 === $limit || count($files) < absint($limit)));
 
-		return $limit > 0 ? array_slice($files, 0, absint($limit)) : $files;
+		$files = $limit > 0 ? array_slice($files, 0, absint($limit)) : $files;
+		$cache_key = 'vaultbit_drive_file_metadata_' . md5($folder_id);
+		$cached_files = array();
+
+		foreach ($files as $file) {
+			if (! empty($file['id']) && 0 === strpos($file['mimeType'] ?? '', 'image/')
+				&& ! empty($file['thumbnailLink'])) {
+				$cached_files[$file['id']] = array(
+					'id'            => $file['id'],
+					'mimeType'      => $file['mimeType'],
+					'thumbnailLink' => $file['thumbnailLink'],
+				);
+			}
+		}
+
+		set_transient($cache_key, $cached_files, 5 * MINUTE_IN_SECONDS);
+
+		return $files;
 	}
 
 	/**
@@ -198,10 +215,11 @@ class VaultBit_Drive {
 	/**
 	 * Get a single file's details.
 	 *
-	 * @param string $file_id The Google Drive file ID.
+	 * @param string $file_id   The Google Drive file ID.
+	 * @param string $parent_id Optional parent folder ID for cached file metadata.
 	 * @return array|WP_Error
 	 */
-	public function get_file($file_id) {
+	public function get_file($file_id, $parent_id = '') {
 		$access_token = $this->get_access_token();
 
 		if (! $access_token) {
@@ -212,6 +230,13 @@ class VaultBit_Drive {
 		$file_id = sanitize_text_field($file_id);
 		if (! preg_match('/^[A-Za-z0-9_-]{1,256}$/D', $file_id)) {
 			return new WP_Error('vaultbit_invalid_file', __('Invalid Google Drive file ID.', 'vaultbit-for-google-drive'));
+		}
+
+		if ($parent_id && preg_match('/^[A-Za-z0-9_-]{1,256}$/D', $parent_id)) {
+			$cached_files = get_transient('vaultbit_drive_file_metadata_' . md5($parent_id));
+			if (is_array($cached_files) && isset($cached_files[$file_id])) {
+				return $cached_files[$file_id];
+			}
 		}
 
 		$params = array(

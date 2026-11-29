@@ -20,7 +20,12 @@ const Header = ({ activePage, onNavigate, displayMode }) => {
 		<div className="vaultbit-admin__header vb-bg-white vb-border-b vb-border-gray-200 vb-mb-6">
 			<div className="vaultbit-admin__header-inner vb-max-w-4xl vb-mx-auto vb-px-6">
 				<div className="vaultbit-admin__brand">
-					<span className="vaultbit-admin__brand-mark" aria-hidden="true">VB</span>
+				<img
+					className="vaultbit-admin__brand-icon"
+					src={`${vaultbitAdminData.pluginUrl}assets/vaultbit-icon-transparent.svg`}
+					alt=""
+					aria-hidden="true"
+				/>
 					<div>
 						<div className="vaultbit-admin__brand-title">
 							<h1 className="vb-text-xl vb-font-semibold vb-text-gray-800 vb-m-0">

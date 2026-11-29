@@ -103,20 +103,11 @@ $vaultbit-warning: #d97706;
 	padding-bottom: 18px;
 }
 
-.vaultbit-admin__brand-mark {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
+.vaultbit-admin__brand-icon {
 	width: 46px;
 	height: 46px;
 	flex: 0 0 46px;
-	border-radius: 4px;
-	background: #0f172a;
-	box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
-	color: #ffffff;
-	font-size: 15px;
-	font-weight: 700;
-	letter-spacing: 0.04em;
+	object-fit: contain;
 }
 
 .vaultbit-admin__brand-title {

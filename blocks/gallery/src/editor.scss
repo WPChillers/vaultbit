@@ -251,11 +251,29 @@
 	}
 
 	&__footer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
 		padding: 6px 12px;
 		background: #f9fafb;
 		border-top: 1px solid #e5e7eb;
 		font-size: 11px;
 		color: #9ca3af;
+	}
+
+	&__select-btn {
+		padding: 5px 10px;
+		border: 1px solid #2563eb;
+		border-radius: 4px;
+		background: #2563eb;
+		color: #fff;
+		cursor: pointer;
+		font-size: 12px;
+
+		&:hover {
+			background: #1d4ed8;
+		}
 	}
 }
 

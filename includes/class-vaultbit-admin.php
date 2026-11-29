@@ -60,6 +60,7 @@ class VaultBit_Admin {
 	 */
 	private function init_hooks() {
 		add_action('admin_menu', array($this, 'register_menu'));
+		add_action('wp_dashboard_setup', array($this, 'register_dashboard_widget'));
 		add_action('admin_enqueue_scripts', array($this, 'enqueue_assets'));
 
 		// Inject deactivate modal JS on plugins page
@@ -83,9 +84,41 @@ class VaultBit_Admin {
 			'manage_options',
 			$this->menu_slug,
 			array($this, 'render_app'),
-			'dashicons-cloud',
+			VAULTBIT_URL . 'assets/vaultbit-menu-icon.svg',
 			58
 		);
+	}
+
+	/**
+	 * Add a VaultBit shortcut widget to the WordPress Dashboard.
+	 *
+	 * @return void
+	 */
+	public function register_dashboard_widget() {
+		if (! current_user_can('manage_options')) {
+			return;
+		}
+
+		wp_add_dashboard_widget(
+			'vaultbit_dashboard_widget',
+			__('VaultBit for Google Drive', 'vaultbit-for-google-drive'),
+			array($this, 'render_dashboard_widget')
+		);
+	}
+
+	/**
+	 * Render the VaultBit Dashboard widget.
+	 *
+	 * @return void
+	 */
+	public function render_dashboard_widget() {
+		echo '<div class="vaultbit-dashboard-widget" style="display:flex;align-items:center;gap:16px;">';
+		echo '<img src="' . esc_url(VAULTBIT_URL . 'assets/vaultbit-icon-transparent.svg') . '" alt="" width="64" height="64" aria-hidden="true" />';
+		echo '<div>';
+		echo '<p>' . esc_html(__('Manage your Google Drive integration and gallery settings.', 'vaultbit-for-google-drive')) . '</p>';
+		echo '<a class="button button-primary" href="' . esc_url(admin_url('admin.php?page=' . $this->menu_slug)) . '">' . esc_html(__('Open VaultBit', 'vaultbit-for-google-drive')) . '</a>';
+		echo '</div>';
+		echo '</div>';
 	}
 
 	/**

@@ -87,13 +87,10 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 	 */
 	const navigateTo = (folder) => {
 		setHistory([...history, { id: folder.id, name: folder.name }]);
-		onSelect({ id: folder.id, name: folder.name });
 	};
 
 	const navigateToCrumb = (index) => {
-		const crumb = history[index];
 		setHistory(history.slice(0, index + 1));
-		onSelect({ id: crumb.id, name: crumb.name });
 	};
 
 	const isEmpty = !isLoading && !error && folders.length === 0 && images.length === 0;
@@ -174,7 +171,7 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 								{images.map((image) => (
 									<div key={image.id} className="vaultbit-folder-browser__grid-item is-file">
 										{image.thumbnailLink ? (
-											<img src={`${wpApiSettings.root}vaultbit/v1/drive/image?id=${encodeURIComponent(image.id)}&size=100&_wpnonce=${encodeURIComponent(wpApiSettings.nonce)}`} alt={image.name} style={{ width: '36px', height: '36px', objectFit: 'cover', borderRadius: '4px' }} />
+											<img src={`${wpApiSettings.root}vaultbit/v1/drive/image?id=${encodeURIComponent(image.id)}&size=100&folder_id=${encodeURIComponent(currentFolder().id)}&_wpnonce=${encodeURIComponent(wpApiSettings.nonce)}`} alt={image.name} style={{ width: '36px', height: '36px', objectFit: 'cover', borderRadius: '4px' }} />
 										) : (
 											<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#6b7280" strokeWidth="2">
 												<rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" />
@@ -203,7 +200,7 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 								{images.map((image) => (
 									<div key={image.id} className="vaultbit-folder-browser__list-item is-file">
 										{image.thumbnailLink ? (
-											<img src={`${wpApiSettings.root}vaultbit/v1/drive/image?id=${encodeURIComponent(image.id)}&size=100&_wpnonce=${encodeURIComponent(wpApiSettings.nonce)}`} alt={image.name} style={{ width: '18px', height: '18px', objectFit: 'cover', borderRadius: '2px' }} />
+											<img src={`${wpApiSettings.root}vaultbit/v1/drive/image?id=${encodeURIComponent(image.id)}&size=100&folder_id=${encodeURIComponent(currentFolder().id)}&_wpnonce=${encodeURIComponent(wpApiSettings.nonce)}`} alt={image.name} style={{ width: '18px', height: '18px', objectFit: 'cover', borderRadius: '2px' }} />
 										) : (
 											<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6b7280" strokeWidth="2">
 												<rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" />
@@ -219,7 +216,14 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 			</div>
 
 			<div className="vaultbit-folder-browser__footer">
-				<span>{__('Click to open folder', 'vaultbit-for-google-drive')}</span>
+				<span>{__('Select a folder to use it across Gallery blocks and shortcodes.', 'vaultbit-for-google-drive')}</span>
+				<button
+					type="button"
+					className="vaultbit-folder-browser__select-btn"
+					onClick={() => onSelect(currentFolder())}
+				>
+					{__('Use this folder', 'vaultbit-for-google-drive')}
+				</button>
 			</div>
 		</div>
 	);

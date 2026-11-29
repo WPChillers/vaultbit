@@ -14,26 +14,49 @@ import { __ } from '@wordpress/i18n';
 
 import FolderBrowser from './components/FolderBrowser';
 
-export default function Edit({ attributes, setAttributes }) {
-	const { folderId, folderName } = attributes;
+export default function Edit({ setAttributes }) {
 	const blockProps = useBlockProps();
 
+	const [galleryFolder, setGalleryFolder] = useState({ id: '', name: '' });
+	const [settingsLoading, setSettingsLoading] = useState(true);
 	const [images, setImages] = useState([]);
 	const [loading, setLoading] = useState(false);
 	const [browsing, setBrowsing] = useState(false);
 	const [previewError, setPreviewError] = useState(false);
+	const [folderSaveError, setFolderSaveError] = useState('');
+	const [savingFolder, setSavingFolder] = useState(false);
+
+	useEffect(() => {
+		apiFetch({ path: '/vaultbit/v1/gallery/settings' })
+			.then((settings) => {
+				setGalleryFolder({
+					id: settings.folder_id || '',
+					name: settings.folder_name || '',
+				});
+			})
+			.catch((error) => {
+				console.error('VaultBit: Failed to load the configured gallery folder', error);
+				setFolderSaveError(error.message || __('Unable to load the configured Gallery folder.', 'vaultbit-for-google-drive'));
+			})
+			.finally(() => {
+				setSettingsLoading(false);
+			});
+	}, []);
 
 	/**
-	 * Fetch images when folderId is set or changed.
+	 * Fetch images when the configured Gallery folder changes.
 	 */
 	useEffect(() => {
-		if (!folderId) return;
+		if (!galleryFolder.id) {
+			setImages([]);
+			return;
+		}
 
 		setLoading(true);
 		setPreviewError(false);
 
 		apiFetch({
-			path: `/vaultbit/v1/drive/images?folder_id=${folderId}`,
+			path: `/vaultbit/v1/drive/images?folder_id=${encodeURIComponent(galleryFolder.id)}`,
 		})
 			.then((res) => {
 				setImages(res.images || []);
@@ -46,35 +69,72 @@ export default function Edit({ attributes, setAttributes }) {
 			.finally(() => {
 				setLoading(false);
 			});
-	}, [folderId]);
+	}, [galleryFolder.id]);
 
 	/**
-	 * Called when user navigates/selects a folder in FolderBrowser.
-	 * Only updates local state — does not save to block attributes yet.
+	 * Save the selected Gallery folder as the shared Free folder.
 	 *
 	 * @param {Object} folder - Selected folder object { id, name }
 	 */
-	function handleFolderSelect(folder) {
-		setAttributes({
-			folderId: folder.id,
-			folderName: folder.name,
-		});
+	async function handleFolderSelect(folder) {
+		setSavingFolder(true);
+		setFolderSaveError('');
+
+		try {
+			await apiFetch({
+				path: '/vaultbit/v1/gallery/settings',
+				method: 'POST',
+				data: {
+					folder_id: folder.id,
+					folder_name: folder.name,
+				},
+			});
+			setGalleryFolder(folder);
+			setAttributes({
+				folderId: folder.id,
+				folderName: folder.name,
+			});
+			setBrowsing(false);
+		} catch (error) {
+			console.error('VaultBit: Failed to save the gallery folder', error);
+			setFolderSaveError(error.message || __('Unable to save the Gallery folder. Please try again.', 'vaultbit-for-google-drive'));
+		} finally {
+			setSavingFolder(false);
+		}
 	}
 
-
-
 	// ─── No folder selected or browsing mode ─────────────────────────────────
-	if (!folderId || browsing) {
+	if (settingsLoading) {
+		return (
+			<div {...blockProps}>
+				<div className="vaultbit-block-preview__loading">
+					<Spinner />
+				</div>
+			</div>
+		);
+	}
+
+	if (!galleryFolder.id || browsing) {
 		return (
 			<div {...blockProps}>
 				<div className="vaultbit-block-header">
 					{__('📷 VaultBit Gallery', 'vaultbit-for-google-drive')}
 				</div>
 				<div className="vaultbit-block-browser-wrap">
+					{folderSaveError && (
+						<div className="vaultbit-block-preview__empty" role="alert">
+							{folderSaveError}
+						</div>
+					)}
+					{savingFolder && (
+						<div className="vaultbit-block-preview__loading">
+							<Spinner />
+						</div>
+					)}
 					<FolderBrowser
 						onSelect={handleFolderSelect}
-						selected={folderId}
-						onCancel={folderId ? () => setBrowsing(false) : null}
+						selected={galleryFolder.id}
+						onCancel={galleryFolder.id ? () => setBrowsing(false) : null}
 					/>
 				</div>
 			</div>
@@ -88,7 +148,7 @@ export default function Edit({ attributes, setAttributes }) {
 				{ /* Header */}
 				<div className="vaultbit-block-preview__header">
 					<span className="vaultbit-block-preview__folder-name">
-						{__('📷 VaultBit Gallery', 'vaultbit-for-google-drive')} &nbsp;/&nbsp; 📁 {folderName}
+						{__('📷 VaultBit Gallery', 'vaultbit-for-google-drive')} &nbsp;/&nbsp; 📁 {galleryFolder.name}
 					</span>
 					<Button
 						variant="tertiary"
@@ -122,7 +182,7 @@ export default function Edit({ attributes, setAttributes }) {
 								className="vaultbit-block-preview__item"
 							>
 								<img
-									src={`${wpApiSettings.root}vaultbit/v1/drive/image?id=${image.id}&size=100&_wpnonce=${encodeURIComponent(wpApiSettings.nonce)}`}
+									src={`${wpApiSettings.root}vaultbit/v1/drive/image?id=${encodeURIComponent(image.id)}&size=100&folder_id=${encodeURIComponent(galleryFolder.id)}&_wpnonce=${encodeURIComponent(wpApiSettings.nonce)}`}
 									alt={image.name}
 									loading="lazy"
 								/>

@@ -109,16 +109,14 @@ class VaultBit_Blocks {
 	/**
 	 * Render the Gallery block on the frontend.
 	 *
-	 * Delegates rendering to the shortcode handler so that
-	 * block output and shortcode output are always in sync.
+	 * Uses the configured Gallery folder to enforce the Free single-folder limit,
+	 * then delegates rendering to the shortcode handler.
 	 *
 	 * @param array $attributes Block attributes saved in the editor.
 	 * @return string Rendered HTML output.
 	 */
 	public function render_gallery_block($attributes) {
-		$folder_id = ! empty($attributes['folderId'])
-			? sanitize_text_field($attributes['folderId'])
-			: (string) get_option('vaultbit_gallery_folder_id', '');
+		$folder_id = (string) get_option('vaultbit_gallery_folder_id', '');
 
 		return do_shortcode('[vaultbit_gallery folder_id="' . esc_attr($folder_id) . '" _from_block="1"]');
 	}

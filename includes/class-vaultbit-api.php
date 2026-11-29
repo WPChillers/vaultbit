@@ -869,7 +869,8 @@ class VaultBit_API {
 		// drive.google.com/thumbnail doesn't accept OAuth Bearer tokens — it only
 		// serves publicly shared files. Get the authenticated thumbnailLink from
 		// the Drive API instead, which respects the connected account's access.
-		$file = VaultBit_Drive::instance()->get_file($file_id);
+		$folder_id = $this->get_text_param($request, 'folder_id');
+		$file = VaultBit_Drive::instance()->get_file($file_id, $folder_id);
 
 		if (is_wp_error($file) || empty($file['thumbnailLink']) || 0 !== strpos($file['mimeType'] ?? '', 'image/')) {
 			status_header(404);
