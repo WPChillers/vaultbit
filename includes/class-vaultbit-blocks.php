@@ -72,20 +72,38 @@ class VaultBit_Blocks {
 		}
 
 		// Gallery block
-		register_block_type(
+		$gallery_block = register_block_type(
 			wp_normalize_path(VAULTBIT_PATH . 'blocks/gallery'),
 			array(
 				'render_callback' => array($this, 'render_gallery_block'),
 			)
 		);
+		$this->set_block_script_translations($gallery_block);
 
 		// File Browser block
-		register_block_type(
+		$file_browser_block = register_block_type(
 			wp_normalize_path(VAULTBIT_PATH . 'blocks/file-browser'),
 			array(
 				'render_callback' => array($this, 'render_file_browser_block'),
 			)
 		);
+		$this->set_block_script_translations($file_browser_block);
+	}
+
+	/**
+	 * Register WordPress translation files for each block editor script.
+	 *
+	 * @param WP_Block_Type|false $block Registered block type.
+	 * @return void
+	 */
+	private function set_block_script_translations($block) {
+		if (! $block || empty($block->editor_script_handles)) {
+			return;
+		}
+
+		foreach ($block->editor_script_handles as $handle) {
+			wp_set_script_translations($handle, 'vaultbit-for-google-drive');
+		}
 	}
 
 	/**
@@ -98,11 +116,9 @@ class VaultBit_Blocks {
 	 * @return string Rendered HTML output.
 	 */
 	public function render_gallery_block($attributes) {
-		$folder_id = ! empty($attributes['folderId']) ? sanitize_text_field($attributes['folderId']) : '';
-
-		if (empty($folder_id)) {
-			return '';
-		}
+		$folder_id = ! empty($attributes['folderId'])
+			? sanitize_text_field($attributes['folderId'])
+			: (string) get_option('vaultbit_gallery_folder_id', '');
 
 		return do_shortcode('[vaultbit_gallery folder_id="' . esc_attr($folder_id) . '" _from_block="1"]');
 	}
@@ -117,11 +133,9 @@ class VaultBit_Blocks {
 	 * @return string Rendered HTML output.
 	 */
 	public function render_file_browser_block($attributes) {
-		$folder_id = ! empty($attributes['folderId']) ? sanitize_text_field($attributes['folderId']) : '';
-
-		if (empty($folder_id)) {
-			return '';
-		}
+		$folder_id = ! empty($attributes['folderId'])
+			? sanitize_text_field($attributes['folderId'])
+			: (string) get_option('vaultbit_browser_folder_id', '');
 
 		return do_shortcode('[vaultbit_browser folder_id="' . esc_attr($folder_id) . '" _from_block="1"]');
 	}

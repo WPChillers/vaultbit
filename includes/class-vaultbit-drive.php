@@ -61,15 +61,18 @@ class VaultBit_Drive {
 	 * @param int    $limit       Max number of files to return.
 	 * @return array|WP_Error Array of files or WP_Error on failure.
 	 */
-	public function get_files($folder_id, $mime_filter = '', $limit = 50) {
+	public function get_files($folder_id, $mime_filter = '', $limit = 0) {
 		$access_token = $this->get_access_token();
 
 		if (! $access_token) {
-			return new WP_Error('vaultbit_not_connected', __('Google Drive is not connected.', 'vaultbit'));
+			return new WP_Error('vaultbit_not_connected', __('Google Drive is not connected.', 'vaultbit-for-google-drive'));
 		}
 
 		// Sanitize folder ID before using in query
 		$folder_id = sanitize_text_field($folder_id);
+		if (! preg_match('/^[A-Za-z0-9_-]{1,256}$/D', $folder_id)) {
+			return new WP_Error('vaultbit_invalid_folder', __('Invalid Google Drive folder ID.', 'vaultbit-for-google-drive'));
+		}
 
 		// Build query — list files inside the folder
 		$query = sprintf("'%s' in parents and trashed = false", $folder_id);
@@ -80,38 +83,44 @@ class VaultBit_Drive {
 			$query      .= sprintf(" and mimeType contains '%s'", $mime_filter);
 		}
 
-		$params = array(
-			'q'        => $query,
-			'pageSize' => absint($limit),
-			'fields'   => 'files(id,name,mimeType,thumbnailLink,webContentLink,webViewLink,imageMediaMetadata,size,createdTime)',
-			'orderBy'  => 'name',
-		);
+		$page_size = $limit > 0 ? min(absint($limit), 1000) : 1000;
+		$files = array();
+		$page_token = '';
 
-		$url = $this->api_base . '/files?' . http_build_query($params);
+		do {
+			$params = array(
+				'q'        => $query,
+				'pageSize' => $page_size,
+				'fields'   => 'nextPageToken,files(id,name,mimeType,thumbnailLink,webViewLink,imageMediaMetadata,size,createdTime)',
+				'orderBy'  => 'name',
+			);
+			if ($page_token) {
+				$params['pageToken'] = $page_token;
+			}
 
-		$response = wp_remote_get(
-			$url,
-			array(
-				'headers' => array(
-					'Authorization' => 'Bearer ' . $access_token,
-				),
-				'timeout' => 15,
-			)
-		);
+			$response = wp_remote_get(
+				$this->api_base . '/files?' . http_build_query($params),
+				array(
+					'headers' => array('Authorization' => 'Bearer ' . $access_token),
+					'timeout' => 15,
+				)
+			);
 
-		if (is_wp_error($response)) {
-			return $response;
-		}
+			if (is_wp_error($response) || 200 !== wp_remote_retrieve_response_code($response)) {
+				return new WP_Error('vaultbit_api_error', __('Unable to load Google Drive files.', 'vaultbit-for-google-drive'));
+			}
 
-		$body = json_decode(wp_remote_retrieve_body($response), true);
+			$body = json_decode(wp_remote_retrieve_body($response), true);
+			if (! is_array($body) || isset($body['error'])) {
+				return new WP_Error('vaultbit_api_error', __('Unable to load Google Drive files.', 'vaultbit-for-google-drive'));
+			}
 
-		// Handle API errors
-		if (isset($body['error'])) {
-			$message = isset($body['error']['message']) ? $body['error']['message'] : __('Google Drive API error.', 'vaultbit');
-			return new WP_Error('vaultbit_api_error', $message);
-		}
+			$page_files = isset($body['files']) && is_array($body['files']) ? $body['files'] : array();
+			$files = array_merge($files, $page_files);
+			$page_token = isset($body['nextPageToken']) ? $body['nextPageToken'] : '';
+		} while ($page_token && (0 === $limit || count($files) < absint($limit)));
 
-		return isset($body['files']) ? $body['files'] : array();
+		return $limit > 0 ? array_slice($files, 0, absint($limit)) : $files;
 	}
 
 	/**
@@ -120,10 +129,10 @@ class VaultBit_Drive {
 	 * Wrapper around get_files() that filters for images only.
 	 *
 	 * @param string $folder_id The Google Drive folder ID.
-	 * @param int    $limit     Max number of images to return.
+	 * @param int    $limit     Optional maximum number of images to return.
 	 * @return array|WP_Error
 	 */
-	public function get_images($folder_id, $limit = 50) {
+	public function get_images($folder_id, $limit = 0) {
 		return $this->get_files($folder_id, 'image/', $limit);
 	}
 
@@ -140,11 +149,14 @@ class VaultBit_Drive {
 		$access_token = $this->get_access_token();
 
 		if (! $access_token) {
-			return new WP_Error('vaultbit_not_connected', __('Google Drive is not connected.', 'vaultbit'));
+			return new WP_Error('vaultbit_not_connected', __('Google Drive is not connected.', 'vaultbit-for-google-drive'));
 		}
 
 		// Sanitize parent ID before using in query
 		$parent_id = sanitize_text_field($parent_id);
+		if ('root' !== $parent_id && ! preg_match('/^[A-Za-z0-9_-]{1,256}$/D', $parent_id)) {
+			return new WP_Error('vaultbit_invalid_folder', __('Invalid Google Drive folder ID.', 'vaultbit-for-google-drive'));
+		}
 
 		$query = sprintf(
 			"'%s' in parents and mimeType = 'application/vnd.google-apps.folder' and trashed = false",
@@ -170,15 +182,14 @@ class VaultBit_Drive {
 			)
 		);
 
-		if (is_wp_error($response)) {
-			return $response;
+		if (is_wp_error($response) || 200 !== wp_remote_retrieve_response_code($response)) {
+			return new WP_Error('vaultbit_api_error', __('Unable to load Google Drive folders.', 'vaultbit-for-google-drive'));
 		}
 
 		$body = json_decode(wp_remote_retrieve_body($response), true);
 
-		if (isset($body['error'])) {
-			$message = isset($body['error']['message']) ? $body['error']['message'] : __('Google Drive API error.', 'vaultbit');
-			return new WP_Error('vaultbit_api_error', $message);
+		if (! is_array($body) || isset($body['error'])) {
+			return new WP_Error('vaultbit_api_error', __('Unable to load Google Drive folders.', 'vaultbit-for-google-drive'));
 		}
 
 		return isset($body['files']) ? $body['files'] : array();
@@ -194,11 +205,14 @@ class VaultBit_Drive {
 		$access_token = $this->get_access_token();
 
 		if (! $access_token) {
-			return new WP_Error('vaultbit_not_connected', __('Google Drive is not connected.', 'vaultbit'));
+			return new WP_Error('vaultbit_not_connected', __('Google Drive is not connected.', 'vaultbit-for-google-drive'));
 		}
 
 		// Sanitize file ID
 		$file_id = sanitize_text_field($file_id);
+		if (! preg_match('/^[A-Za-z0-9_-]{1,256}$/D', $file_id)) {
+			return new WP_Error('vaultbit_invalid_file', __('Invalid Google Drive file ID.', 'vaultbit-for-google-drive'));
+		}
 
 		$params = array(
 			'fields' => 'id,name,mimeType,parents,thumbnailLink,webContentLink,webViewLink,imageMediaMetadata,size,createdTime',
@@ -216,15 +230,14 @@ class VaultBit_Drive {
 			)
 		);
 
-		if (is_wp_error($response)) {
-			return $response;
+		if (is_wp_error($response) || 200 !== wp_remote_retrieve_response_code($response)) {
+			return new WP_Error('vaultbit_api_error', __('Unable to load Google Drive file details.', 'vaultbit-for-google-drive'));
 		}
 
 		$body = json_decode(wp_remote_retrieve_body($response), true);
 
-		if (isset($body['error'])) {
-			$message = isset($body['error']['message']) ? $body['error']['message'] : __('Google Drive API error.', 'vaultbit');
-			return new WP_Error('vaultbit_api_error', $message);
+		if (! is_array($body) || isset($body['error'])) {
+			return new WP_Error('vaultbit_api_error', __('Unable to load Google Drive file details.', 'vaultbit-for-google-drive'));
 		}
 
 		return $body;

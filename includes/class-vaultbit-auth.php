@@ -83,6 +83,7 @@ class VaultBit_Auth {
 	 */
 	private function __construct() {
 		add_action('admin_init', array($this, 'handle_callback'));
+		add_action('admin_notices', array($this, 'show_error_notice'));
 	}
 
 	// =========================================================================
@@ -216,15 +217,20 @@ class VaultBit_Auth {
 		// Detect popup from state parameter instead of URL parameter
 		$is_popup = false;
 
-		if (isset($_GET['state'])) {
-			$state_raw = sanitize_text_field(wp_unslash($_GET['state']));
-			$decoded   = json_decode(base64_decode($state_raw), true);
-			$is_popup  = ! empty($decoded['is_popup']);
+		$state = isset($_GET['state']) ? sanitize_text_field(wp_unslash($_GET['state'])) : '';
+		$decoded_state = $this->decode_state($state);
+
+		if (! $decoded_state || ! $this->verify_state($state)) {
+			wp_safe_redirect(admin_url('admin.php?page=vaultbit&vaultbit_error=invalid_state'));
+			exit;
 		}
+
+		$is_popup = ! empty($decoded_state['is_popup']);
 
 		// User denied access
 		if (isset($_GET['error'])) {
 			$error = sanitize_text_field(wp_unslash($_GET['error']));
+			delete_option($this->state_option);
 
 			if ($is_popup) {
 				$this->output_popup_response(array(
@@ -237,7 +243,7 @@ class VaultBit_Auth {
 			exit;
 		}
 
-		if (! isset($_GET['code']) || ! isset($_GET['state'])) {
+		if (! isset($_GET['code'])) {
 			if ($is_popup) {
 				$this->output_popup_response(array(
 					'type'  => 'vaultbit_auth_error',
@@ -246,20 +252,6 @@ class VaultBit_Auth {
 			}
 
 			wp_safe_redirect(admin_url('admin.php?page=vaultbit&vaultbit_error=missing_params'));
-			exit;
-		}
-
-		$state = sanitize_text_field(wp_unslash($_GET['state']));
-
-		if (! $this->verify_state($state)) {
-			if ($is_popup) {
-				$this->output_popup_response(array(
-					'type'  => 'vaultbit_auth_error',
-					'error' => 'invalid_state',
-				));
-			}
-
-			wp_safe_redirect(admin_url('admin.php?page=vaultbit&vaultbit_error=invalid_state'));
 			exit;
 		}
 
@@ -308,11 +300,17 @@ class VaultBit_Auth {
 
 		wp_enqueue_script('vaultbit-oauth-popup');
 
+		$fallback_url = admin_url('admin.php?page=vaultbit');
+		if (! empty($data['error'])) {
+			$fallback_url = add_query_arg('vaultbit_error', sanitize_key($data['error']), $fallback_url);
+		} else {
+			$fallback_url = add_query_arg('vaultbit_connected', '1', $fallback_url);
+		}
+
 		wp_add_inline_script(
 			'vaultbit-oauth-popup',
 			'window.vaultbitOAuthData = ' . wp_json_encode($data) . ';' .
-			'window.vaultbitOAuthAdminUrl = ' . wp_json_encode(admin_url()) . ';' .
-			'window.vaultbitOAuthFallbackUrl = ' . wp_json_encode(admin_url('admin.php?page=vaultbit')) . ';',
+			'window.vaultbitOAuthFallbackUrl = ' . wp_json_encode($fallback_url) . ';',
 			'before'
 		);
 ?>
@@ -321,12 +319,12 @@ class VaultBit_Auth {
 
 		<head>
 			<meta charset="utf-8">
-			<title><?php esc_html_e('VaultBit', 'vaultbit'); ?></title>
+			<title><?php esc_html_e('VaultBit', 'vaultbit-for-google-drive'); ?></title>
 			<?php wp_print_scripts('vaultbit-oauth-popup'); ?>
 		</head>
 
 		<body>
-			<p><?php esc_html_e('Connecting... please wait.', 'vaultbit'); ?></p>
+			<p><?php esc_html_e('Connecting... please wait.', 'vaultbit-for-google-drive'); ?></p>
 		</body>
 
 		</html>
@@ -341,7 +339,7 @@ class VaultBit_Auth {
 	 * @param string $code Authorization code from Google.
 	 * @return array|false Token array or false on failure.
 	 */
-	private function exchange_code_for_tokens($code) {
+	public function exchange_code_for_tokens($code) {
 		$creds = $this->get_credentials();
 
 		if (! $creds) {
@@ -387,9 +385,8 @@ class VaultBit_Auth {
 	 * @return bool
 	 */
 	private function verify_state($state) {
-		$decoded = json_decode(base64_decode($state), true);
-
-		if (! $decoded || ! isset($decoded['nonce'])) {
+		$decoded = $this->decode_state($state);
+		if (! $decoded) {
 			return false;
 		}
 
@@ -399,7 +396,28 @@ class VaultBit_Auth {
 			return false;
 		}
 
-		return hash_equals($saved_nonce, $decoded['nonce']);
+		return is_string($saved_nonce) && hash_equals($saved_nonce, $decoded['nonce']);
+	}
+
+	/**
+	 * Decode and validate the JSON OAuth state envelope.
+	 *
+	 * @param string $state Encoded OAuth state.
+	 * @return array|false
+	 */
+	private function decode_state($state) {
+		$json = base64_decode($state, true);
+		if (false === $json) {
+			return false;
+		}
+
+		$decoded = json_decode($json, true);
+		if (! is_array($decoded) || empty($decoded['nonce']) || ! is_string($decoded['nonce'])
+			|| ! isset($decoded['is_popup']) || ! is_bool($decoded['is_popup'])) {
+			return false;
+		}
+
+		return $decoded;
 	}
 
 	// =========================================================================
@@ -463,7 +481,7 @@ class VaultBit_Auth {
 	 * @param string $refresh_token The refresh token.
 	 * @return string|false New access token or false on failure.
 	 */
-	private function refresh_access_token($refresh_token) {
+	public function refresh_access_token($refresh_token) {
 		if (empty($refresh_token)) {
 			return false;
 		}
@@ -528,9 +546,49 @@ class VaultBit_Auth {
 	 * @return void
 	 */
 	public function full_reset() {
-		delete_option($this->token_option);
-		delete_option($this->state_option);
-		delete_option($this->credentials_option);
+		$this->delete_plugin_options();
+
+		foreach (array(
+			'vaultbit_folder_browser_view',
+			'vaultbit_gallery_view',
+			'vaultbit_file_browser_view',
+			'vaultbit_gallery_block_view',
+			'vaultbit_file_browser_block_view',
+		) as $meta_key) {
+			delete_metadata('user', 0, $meta_key, '', true);
+		}
+	}
+
+	/**
+	 * Delete all plugin options and transients, including future settings.
+	 *
+	 * @return void
+	 */
+	private function delete_plugin_options() {
+		global $wpdb;
+
+		$option_names = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
+				$wpdb->esc_like('vaultbit_') . '%'
+			)
+		);
+		foreach ($option_names as $option_name) {
+			delete_option($option_name);
+		}
+
+		$transient_names = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
+				$wpdb->esc_like('_transient_vaultbit_') . '%'
+			)
+		);
+		foreach ($transient_names as $option_name) {
+			if (0 === strpos($option_name, '_transient_timeout_')) {
+				continue;
+			}
+			delete_transient(substr($option_name, strlen('_transient_')));
+		}
 	}
 
 	// =========================================================================
@@ -543,10 +601,10 @@ class VaultBit_Auth {
 	 * @return void
 	 */
 	public function show_error_notice() {
-		if (! current_user_can('manage_options')) {
+		if (! current_user_can('manage_options') || ! isset($_GET['vaultbit_error'])) {
 			return;
 		}
-		$error = isset($_GET['vaultbit_error']) ? sanitize_text_field(wp_unslash($_GET['vaultbit_error'])) : 'unknown_error';
-		echo '<div class="notice notice-error"><p>' . esc_html__('VaultBit: Google authentication failed. Error: ', 'vaultbit') . esc_html($error) . '</p></div>';
+		$error = sanitize_text_field(wp_unslash($_GET['vaultbit_error']));
+		echo '<div class="notice notice-error"><p>' . esc_html__('VaultBit: Google authentication failed. Error: ', 'vaultbit-for-google-drive') . esc_html($error) . '</p></div>';
 	}
 }

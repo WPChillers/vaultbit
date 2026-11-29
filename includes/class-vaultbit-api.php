@@ -239,7 +239,7 @@ class VaultBit_API {
 			array(
 				'methods'             => 'GET',
 				'callback'            => array($this, 'get_user_preferences'),
-				'permission_callback' => array($this, 'admin_permissions'),
+				'permission_callback' => array($this, 'user_preferences_permissions'),
 			)
 		);
 
@@ -250,7 +250,7 @@ class VaultBit_API {
 			array(
 				'methods'             => 'POST',
 				'callback'            => array($this, 'save_user_preferences'),
-				'permission_callback' => array($this, 'admin_permissions'),
+				'permission_callback' => array($this, 'user_preferences_permissions'),
 			)
 		);
 
@@ -282,14 +282,53 @@ class VaultBit_API {
 	 *
 	 * @return bool|WP_Error
 	 */
-	public function admin_permissions() {
+	public function admin_permissions($request = null) {
 		if (! current_user_can('manage_options')) {
 			return new WP_Error(
 				'rest_forbidden',
-				__('You do not have permission to access this endpoint.', 'vaultbit'),
+				__('You do not have permission to access this endpoint.', 'vaultbit-for-google-drive'),
 				array('status' => 403)
 			);
 		}
+
+		if ($request instanceof WP_REST_Request) {
+			$nonce = $request->get_header('X-WP-Nonce');
+			if (! $nonce || ! wp_verify_nonce($nonce, 'wp_rest')) {
+				return new WP_Error(
+					'rest_cookie_invalid_nonce',
+					__('The REST API nonce is invalid or missing.', 'vaultbit-for-google-drive'),
+					array('status' => 403)
+				);
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * Permission callback for a logged-in user's own preferences.
+	 *
+	 * @param WP_REST_Request $request REST request.
+	 * @return bool|WP_Error
+	 */
+	public function user_preferences_permissions($request) {
+		if (! is_user_logged_in()) {
+			return new WP_Error(
+				'rest_forbidden',
+				__('You must be logged in to access these preferences.', 'vaultbit-for-google-drive'),
+				array('status' => 401)
+			);
+		}
+
+		$nonce = $request->get_header('X-WP-Nonce');
+		if (! $nonce || ! wp_verify_nonce($nonce, 'wp_rest')) {
+			return new WP_Error(
+				'rest_cookie_invalid_nonce',
+				__('The REST API nonce is invalid or missing.', 'vaultbit-for-google-drive'),
+				array('status' => 403)
+			);
+		}
+
 		return true;
 	}
 
@@ -305,41 +344,44 @@ class VaultBit_API {
 		if (! VaultBit_Auth::instance()->is_connected()) {
 			return new WP_Error(
 				'vaultbit_not_connected',
-				__('Google Drive is not connected.', 'vaultbit'),
+				__('Google Drive is not connected.', 'vaultbit-for-google-drive'),
 				array('status' => 503)
 			);
 		}
 
-		// Site admins browsing in wp-admin (e.g. picking a folder before it's
-		// published anywhere) don't need the published-root restriction below —
-		// that only protects anonymous frontend requests.
 		if (current_user_can('manage_options')) {
 			return true;
 		}
 
-		$folder_id = sanitize_text_field($request->get_param('folder_id'));
-		$root_id   = sanitize_text_field($request->get_param('root_id'));
+		$folder_id = $this->get_text_param($request, 'folder_id');
+		$root_id   = (string) get_option('vaultbit_browser_folder_id', '');
+		$requested_root = $this->get_text_param($request, 'root_id');
 
-		if (empty($folder_id) || empty($root_id)) {
+		if (! $this->is_valid_drive_id($folder_id) || ! $this->is_valid_drive_id($root_id)) {
 			return new WP_Error(
 				'vaultbit_missing_params',
-				__('folder_id and root_id are required.', 'vaultbit'),
+				__('A valid configured browser folder and folder_id are required.', 'vaultbit-for-google-drive'),
 				array('status' => 400)
 			);
 		}
 
-		if (! $this->is_published_browser_root($root_id)) {
+		if ($requested_root && $requested_root !== $root_id) {
 			return new WP_Error(
 				'rest_forbidden',
-				__('This folder is not publicly accessible.', 'vaultbit'),
+				__('This folder is not publicly accessible.', 'vaultbit-for-google-drive'),
 				array('status' => 403)
 			);
 		}
 
-		if (! $this->is_folder_within_root($folder_id, $root_id)) {
+		if ($folder_id !== $root_id && ! $this->verify_public_access_token(
+			$this->get_text_param($request, 'access'),
+			$folder_id,
+			$root_id,
+			'folder'
+		)) {
 			return new WP_Error(
 				'rest_forbidden',
-				__('This folder is not publicly accessible.', 'vaultbit'),
+				__('This folder is not publicly accessible.', 'vaultbit-for-google-drive'),
 				array('status' => 403)
 			);
 		}
@@ -359,74 +401,43 @@ class VaultBit_API {
 		if (! VaultBit_Auth::instance()->is_connected()) {
 			return new WP_Error(
 				'vaultbit_not_connected',
-				__('Google Drive is not connected.', 'vaultbit'),
+				__('Google Drive is not connected.', 'vaultbit-for-google-drive'),
 				array('status' => 503)
 			);
 		}
 
-		// Site admins (e.g. browsing thumbnails in wp-admin) bypass the
-		// published-root restriction below — that only protects anonymous
-		// frontend requests.
 		if (current_user_can('manage_options')) {
 			return true;
 		}
 
-		$file_id   = sanitize_text_field($request->get_param('id'));
-		$folder_id = sanitize_text_field($request->get_param('folder_id'));
-		$root_id   = sanitize_text_field($request->get_param('root_id'));
+		$file_id   = $this->get_text_param($request, 'id');
+		$folder_id = $this->get_text_param($request, 'folder_id');
+		$root_id   = $this->get_text_param($request, 'root_id');
 
-		if (empty($file_id)) {
+		if (! $this->is_valid_drive_id($file_id)) {
 			return new WP_Error(
 				'vaultbit_missing_params',
-				__('id is required.', 'vaultbit'),
+				__('A valid file id is required.', 'vaultbit-for-google-drive'),
 				array('status' => 400)
 			);
 		}
 
-		if (! empty($folder_id)) {
-			if (! $this->is_published_gallery_root($folder_id)) {
-				return new WP_Error(
-					'rest_forbidden',
-					__('This image is not publicly accessible.', 'vaultbit'),
-					array('status' => 403)
-				);
-			}
-
-			if (! $this->is_file_in_gallery_folder($file_id, $folder_id)) {
-				return new WP_Error(
-					'rest_forbidden',
-					__('This image is not publicly accessible.', 'vaultbit'),
-					array('status' => 403)
-				);
-			}
-
+		$gallery_root = (string) get_option('vaultbit_gallery_folder_id', '');
+		if ($folder_id && $folder_id === $gallery_root && $this->is_valid_drive_id($gallery_root)
+			&& $this->verify_public_access_token($this->get_text_param($request, 'access'), $file_id, $gallery_root, 'image')) {
 			return true;
 		}
 
-		if (! empty($root_id)) {
-			if (! $this->is_published_browser_root($root_id)) {
-				return new WP_Error(
-					'rest_forbidden',
-					__('This image is not publicly accessible.', 'vaultbit'),
-					array('status' => 403)
-				);
-			}
-
-			if (! $this->is_file_within_folder_tree($file_id, $root_id)) {
-				return new WP_Error(
-					'rest_forbidden',
-					__('This image is not publicly accessible.', 'vaultbit'),
-					array('status' => 403)
-				);
-			}
-
+		$browser_root = (string) get_option('vaultbit_browser_folder_id', '');
+		if ($root_id && $root_id === $browser_root && $this->is_valid_drive_id($browser_root)
+			&& $this->verify_public_access_token($this->get_text_param($request, 'access'), $file_id, $browser_root, 'image')) {
 			return true;
 		}
 
 		return new WP_Error(
-			'vaultbit_missing_params',
-			__('folder_id or root_id is required.', 'vaultbit'),
-			array('status' => 400)
+			'rest_forbidden',
+			__('This image is not publicly accessible.', 'vaultbit-for-google-drive'),
+			array('status' => 403)
 		);
 	}
 
@@ -442,40 +453,31 @@ class VaultBit_API {
 		if (! VaultBit_Auth::instance()->is_connected()) {
 			return new WP_Error(
 				'vaultbit_not_connected',
-				__('Google Drive is not connected.', 'vaultbit'),
+				__('Google Drive is not connected.', 'vaultbit-for-google-drive'),
 				array('status' => 503)
 			);
 		}
 
-		// Site admins bypass the published-root restriction below — that
-		// only protects anonymous frontend requests.
 		if (current_user_can('manage_options')) {
 			return true;
 		}
 
-		$file_id = sanitize_text_field($request->get_param('id'));
-		$root_id = sanitize_text_field($request->get_param('root_id'));
+		$file_id = $this->get_text_param($request, 'id');
+		$root_id = $this->get_text_param($request, 'root_id');
+		$saved_root = (string) get_option('vaultbit_browser_folder_id', '');
 
-		if (empty($file_id) || empty($root_id)) {
+		if (! $this->is_valid_drive_id($file_id) || ! $this->is_valid_drive_id($saved_root) || $root_id !== $saved_root) {
 			return new WP_Error(
 				'vaultbit_missing_params',
-				__('id and root_id are required.', 'vaultbit'),
+				__('A valid file id and configured browser folder are required.', 'vaultbit-for-google-drive'),
 				array('status' => 400)
 			);
 		}
 
-		if (! $this->is_published_browser_root($root_id)) {
+		if (! $this->verify_public_access_token($this->get_text_param($request, 'access'), $file_id, $saved_root, 'download')) {
 			return new WP_Error(
 				'rest_forbidden',
-				__('This file is not publicly accessible.', 'vaultbit'),
-				array('status' => 403)
-			);
-		}
-
-		if (! $this->is_file_within_folder_tree($file_id, $root_id)) {
-			return new WP_Error(
-				'rest_forbidden',
-				__('This file is not publicly accessible.', 'vaultbit'),
+				__('This file is not publicly accessible.', 'vaultbit-for-google-drive'),
 				array('status' => 403)
 			);
 		}
@@ -483,165 +485,65 @@ class VaultBit_API {
 		return true;
 	}
 
-	/**
-	 * Get folder IDs published on the site via shortcodes or blocks.
-	 *
-	 * @param string $type Either 'gallery', 'browser', or 'all'.
-	 * @return array|string[]|array{gallery: string[], browser: string[]}
-	 */
-	private function get_published_folder_roots($type = 'all') {
-		static $roots = null;
-
-		if (null === $roots) {
-			$gallery_roots = array();
-			$browser_roots = array();
-
-			$post_types = get_post_types(array('public' => true));
-			$posts      = get_posts(
-				array(
-					'post_type'      => array_values($post_types),
-					'post_status'    => 'publish',
-					'posts_per_page' => -1,
-					'fields'         => 'ids',
-					'no_found_rows'  => true,
-				)
-			);
-
-			foreach ($posts as $post_id) {
-				$content = (string) get_post_field('post_content', $post_id);
-
-				if (preg_match_all('/\[vaultbit_gallery[^\]]*folder_id=["\']([^"\']+)["\']/', $content, $matches)) {
-					foreach ($matches[1] as $folder_id) {
-						$gallery_roots[ sanitize_text_field($folder_id) ] = true;
-					}
-				}
-
-				if (preg_match_all('/\[vaultbit_browser[^\]]*folder_id=["\']([^"\']+)["\']/', $content, $matches)) {
-					foreach ($matches[1] as $folder_id) {
-						$browser_roots[ sanitize_text_field($folder_id) ] = true;
-					}
-				}
-			}
-
-			$roots = array(
-				'gallery' => array_keys($gallery_roots),
-				'browser' => array_keys($browser_roots),
-			);
-		}
-
-		if ('all' === $type) {
-			return $roots;
-		}
-
-		return $roots[ $type ] ?? array();
+	private function is_valid_drive_id($id) {
+		return is_string($id) && 1 === preg_match('/^[A-Za-z0-9_-]{1,256}$/D', $id);
 	}
 
 	/**
-	 * Check whether a folder ID is a published gallery root.
+	 * Read a scalar REST parameter as sanitized text.
 	 *
-	 * @param string $folder_id Folder ID.
-	 * @return bool
+	 * @param WP_REST_Request $request REST request.
+	 * @param string          $key     Parameter name.
+	 * @return string
 	 */
-	private function is_published_gallery_root($folder_id) {
-		return in_array($folder_id, $this->get_published_folder_roots('gallery'), true);
+	private function get_text_param($request, $key) {
+		$value = $request->get_param($key);
+		return is_string($value) || is_numeric($value) ? sanitize_text_field((string) $value) : '';
 	}
 
 	/**
-	 * Check whether a folder ID is a published browser root.
+	 * Create a short-lived URL capability for a file or folder already returned by Drive.
 	 *
-	 * @param string $folder_id Folder ID.
-	 * @return bool
+	 * @param string $id     Drive file or folder ID.
+	 * @param string $root   Configured root folder ID.
+	 * @param string $scope  Capability scope.
+	 * @return string|false
 	 */
-	private function is_published_browser_root($folder_id) {
-		return in_array($folder_id, $this->get_published_folder_roots('browser'), true);
-	}
-
-	/**
-	 * Check whether a folder is the root or a descendant of it.
-	 *
-	 * @param string $folder_id Folder to check.
-	 * @param string $root_id   Root folder ID.
-	 * @return bool
-	 */
-	private function is_folder_within_root($folder_id, $root_id) {
-		if ($folder_id === $root_id) {
-			return true;
-		}
-
-		$current   = $folder_id;
-		$max_depth = 20;
-
-		for ($depth = 0; $depth < $max_depth; $depth++) {
-			$file = VaultBit_Drive::instance()->get_file($current);
-
-			if (is_wp_error($file)) {
-				return false;
-			}
-
-			$parents = $file['parents'] ?? array();
-
-			if (empty($parents)) {
-				return false;
-			}
-
-			foreach ($parents as $parent_id) {
-				if ($parent_id === $root_id) {
-					return true;
-				}
-			}
-
-			$current = $parents[0];
-		}
-
-		return false;
-	}
-
-	/**
-	 * Check whether a file is a direct child of a gallery folder.
-	 *
-	 * @param string $file_id   File ID.
-	 * @param string $folder_id Gallery folder ID.
-	 * @return bool
-	 */
-	private function is_file_in_gallery_folder($file_id, $folder_id) {
-		$file = VaultBit_Drive::instance()->get_file($file_id);
-
-		if (is_wp_error($file)) {
+	public function create_public_access_token($id, $root, $scope) {
+		if (! $this->is_valid_drive_id($id) || ! $this->is_valid_drive_id($root)
+			|| ! in_array($scope, array('folder', 'image', 'download'), true)) {
 			return false;
 		}
 
-		$parents = $file['parents'] ?? array();
+		$expires = time() + HOUR_IN_SECONDS;
+		$payload = implode('|', array($scope, $root, $id, $expires));
+		$signature = hash_hmac('sha256', $payload, wp_salt('auth'));
 
-		return in_array($folder_id, $parents, true);
+		return $expires . '.' . $signature;
 	}
 
 	/**
-	 * Check whether a file is within a browser root folder tree.
+	 * Validate a short-lived public proxy capability without contacting Google.
 	 *
-	 * @param string $file_id File ID.
-	 * @param string $root_id Browser root folder ID.
+	 * @param string $token Capability token.
+	 * @param string $id    Drive file or folder ID.
+	 * @param string $root  Configured root folder ID.
+	 * @param string $scope Capability scope.
 	 * @return bool
 	 */
-	private function is_file_within_folder_tree($file_id, $root_id) {
-		$file = VaultBit_Drive::instance()->get_file($file_id);
-
-		if (is_wp_error($file)) {
+	private function verify_public_access_token($token, $id, $root, $scope) {
+		if (! $this->is_valid_drive_id($id) || ! $this->is_valid_drive_id($root)
+			|| ! is_string($token) || ! preg_match('/^([0-9]{10})\.([a-f0-9]{64})$/D', $token, $matches)) {
 			return false;
 		}
 
-		$parents = $file['parents'] ?? array();
-
-		foreach ($parents as $parent_id) {
-			if ($parent_id === $root_id) {
-				return true;
-			}
-
-			if ($this->is_folder_within_root($parent_id, $root_id)) {
-				return true;
-			}
+		$expires = (int) $matches[1];
+		if ($expires < time() || $expires > time() + HOUR_IN_SECONDS + 5) {
+			return false;
 		}
 
-		return false;
+		$payload = implode('|', array($scope, $root, $id, $expires));
+		return hash_equals(hash_hmac('sha256', $payload, wp_salt('auth')), $matches[2]);
 	}
 
 	// =========================================================================
@@ -752,13 +654,13 @@ class VaultBit_API {
 	 * @return WP_REST_Response
 	 */
 	public function save_credentials($request) {
-		$client_id     = sanitize_text_field($request->get_param('client_id'));
-		$client_secret = sanitize_text_field($request->get_param('client_secret') ?? '');
+		$client_id     = $this->get_text_param($request, 'client_id');
+		$client_secret = $this->get_text_param($request, 'client_secret');
 
 		if (empty($client_id)) {
 			return new WP_Error(
 				'vaultbit_missing_credentials',
-				__('Client ID is required.', 'vaultbit'),
+				__('Client ID is required.', 'vaultbit-for-google-drive'),
 				array('status' => 400)
 			);
 		}
@@ -783,12 +685,12 @@ class VaultBit_API {
 	 */
 	public function get_auth_url($request) {
 		$auth     = VaultBit_Auth::instance();
-		$is_popup = (bool) $request->get_param('popup');
+		$is_popup = '1' === $this->get_text_param($request, 'popup');
 
 		if (! $auth->has_credentials()) {
 			return new WP_Error(
 				'vaultbit_no_credentials',
-				__('Please save your Google Cloud credentials first.', 'vaultbit'),
+				__('Please save your Google Cloud credentials first.', 'vaultbit-for-google-drive'),
 				array('status' => 400)
 			);
 		}
@@ -798,7 +700,7 @@ class VaultBit_API {
 		if (! $url) {
 			return new WP_Error(
 				'vaultbit_auth_error',
-				__('Failed to generate authentication URL.', 'vaultbit'),
+				__('Failed to generate authentication URL.', 'vaultbit-for-google-drive'),
 				array('status' => 500)
 			);
 		}
@@ -848,11 +750,12 @@ class VaultBit_API {
 	 * @return WP_REST_Response
 	 */
 	public function get_folders($request) {
-		$parent_id = sanitize_text_field($request->get_param('parent_id') ?? 'root');
+		$parent_id = $this->get_text_param($request, 'parent_id');
+		$parent_id = $parent_id ? $parent_id : 'root';
 		$folders   = VaultBit_Drive::instance()->get_folders($parent_id);
 
 		if (is_wp_error($folders)) {
-			return new WP_Error('vaultbit_drive_error', $folders->get_error_message(), array('status' => 500));
+			return new WP_Error('vaultbit_drive_error', __('Unable to load Google Drive contents.', 'vaultbit-for-google-drive'), array('status' => 502));
 		}
 
 		return rest_ensure_response(array('folders' => $folders));
@@ -865,17 +768,18 @@ class VaultBit_API {
 	 * @return WP_REST_Response
 	 */
 	public function get_images($request) {
-		$folder_id = sanitize_text_field($request->get_param('folder_id'));
-		$limit     = absint($request->get_param('limit') ?? 50);
+		$folder_id = $this->get_text_param($request, 'folder_id');
+		$limit_value = $this->get_text_param($request, 'limit');
+		$limit = '' === $limit_value ? 50 : absint($limit_value);
 
-		if (empty($folder_id)) {
-			return new WP_Error('vaultbit_missing_folder', __('folder_id is required.', 'vaultbit'), array('status' => 400));
+		if (! $this->is_valid_drive_id($folder_id)) {
+			return new WP_Error('vaultbit_missing_folder', __('folder_id is required.', 'vaultbit-for-google-drive'), array('status' => 400));
 		}
 
 		$images = VaultBit_Drive::instance()->get_images($folder_id, $limit);
 
 		if (is_wp_error($images)) {
-			return new WP_Error('vaultbit_drive_error', $images->get_error_message(), array('status' => 500));
+			return new WP_Error('vaultbit_drive_error', __('Unable to load Google Drive images.', 'vaultbit-for-google-drive'), array('status' => 502));
 		}
 
 		return rest_ensure_response(array('images' => $images));
@@ -888,21 +792,43 @@ class VaultBit_API {
 	 * @return WP_REST_Response
 	 */
 	public function get_drive_contents($request) {
-		$folder_id = sanitize_text_field($request->get_param('folder_id'));
+		$folder_id = $this->get_text_param($request, 'folder_id');
+		$root_id   = (string) get_option('vaultbit_browser_folder_id', '');
 
-		if (empty($folder_id)) {
-			return new WP_Error('vaultbit_missing_folder', __('folder_id is required.', 'vaultbit'), array('status' => 400));
+		if (! $this->is_valid_drive_id($folder_id)) {
+			return new WP_Error('vaultbit_missing_folder', __('folder_id is required.', 'vaultbit-for-google-drive'), array('status' => 400));
 		}
 
 		$folders = VaultBit_Drive::instance()->get_folders($folder_id);
 		$files   = VaultBit_Drive::instance()->get_files($folder_id);
 
 		if (is_wp_error($folders)) {
-			return new WP_Error('vaultbit_drive_error', $folders->get_error_message(), array('status' => 500));
+			return new WP_Error('vaultbit_drive_error', __('Unable to load Google Drive contents.', 'vaultbit-for-google-drive'), array('status' => 502));
 		}
 
 		if (is_wp_error($files)) {
-			return new WP_Error('vaultbit_drive_error', $files->get_error_message(), array('status' => 500));
+			return new WP_Error('vaultbit_drive_error', __('Unable to load Google Drive contents.', 'vaultbit-for-google-drive'), array('status' => 502));
+		}
+
+		$folder_access = $folder_id === $root_id
+			|| $this->verify_public_access_token($this->get_text_param($request, 'access'), $folder_id, $root_id, 'folder');
+
+		if ($folder_access) {
+			foreach ($folders as &$folder) {
+				$folder['vaultbit_access'] = $this->create_public_access_token($folder['id'], $root_id, 'folder');
+			}
+			unset($folder);
+
+			foreach ($files as &$file) {
+				if (isset($file['id']) && 0 === strpos($file['mimeType'] ?? '', 'image/')) {
+					$file['vaultbit_image_access'] = $this->create_public_access_token($file['id'], $root_id, 'image');
+				}
+
+				if (isset($file['id']) && 0 !== strpos($file['mimeType'] ?? '', 'application/vnd.google-apps.')) {
+					$file['vaultbit_download_access'] = $this->create_public_access_token($file['id'], $root_id, 'download');
+				}
+			}
+			unset($file);
 		}
 
 		return rest_ensure_response(array(
@@ -918,17 +844,20 @@ class VaultBit_API {
 	 * @return void
 	 */
 	public function proxy_image($request) {
-		$file_id = sanitize_text_field($request->get_param('id'));
-		$size    = absint($request->get_param('size') ?? 400);
+		$file_id = $this->get_text_param($request, 'id');
+		$size    = $this->get_text_param($request, 'size');
+		$size    = $size ? $size : '400';
 
-		if (empty($file_id)) {
+		if (! $this->is_valid_drive_id($file_id)) {
 			status_header(400);
 			exit;
 		}
 
-		if ($size > 1600) {
-			$size = 1600;
+		if (! in_array($size, array('100', '200', '400', '800', '1600'), true)) {
+			status_header(400);
+			exit;
 		}
+		$size = (int) $size;
 
 		$access_token = VaultBit_Auth::instance()->get_access_token();
 
@@ -942,7 +871,7 @@ class VaultBit_API {
 		// the Drive API instead, which respects the connected account's access.
 		$file = VaultBit_Drive::instance()->get_file($file_id);
 
-		if (is_wp_error($file) || empty($file['thumbnailLink'])) {
+		if (is_wp_error($file) || empty($file['thumbnailLink']) || 0 !== strpos($file['mimeType'] ?? '', 'image/')) {
 			status_header(404);
 			exit;
 		}
@@ -983,11 +912,25 @@ class VaultBit_API {
 	 * @return void
 	 */
 	public function proxy_download($request) {
-		$file_id = sanitize_text_field($request->get_param('id'));
-		$name    = sanitize_file_name($request->get_param('name') ?? 'download');
+		$file_id = $this->get_text_param($request, 'id');
+		$name    = sanitize_file_name($this->get_text_param($request, 'name'));
+		if ('' === $name) {
+			$name = 'download';
+		}
 
-		if (empty($file_id)) {
+		if (! $this->is_valid_drive_id($file_id)) {
 			status_header(400);
+			exit;
+		}
+
+		$file = VaultBit_Drive::instance()->get_file($file_id);
+		if (is_wp_error($file) || 'application/vnd.google-apps.folder' === ($file['mimeType'] ?? '')) {
+			status_header(404);
+			exit;
+		}
+
+		if (0 === strpos($file['mimeType'] ?? '', 'application/vnd.google-apps.')) {
+			status_header(415);
 			exit;
 		}
 
@@ -998,7 +941,7 @@ class VaultBit_API {
 			exit;
 		}
 
-		$url = 'https://www.googleapis.com/drive/v3/files/' . $file_id . '?alt=media';
+		$url = 'https://www.googleapis.com/drive/v3/files/' . rawurlencode($file_id) . '?alt=media';
 
 		$response = wp_remote_get(
 			$url,
@@ -1023,7 +966,8 @@ class VaultBit_API {
 		$body = wp_remote_retrieve_body($response);
 
 		header('Content-Type: ' . wp_remote_retrieve_header($response, 'content-type'));
-		header('Content-Disposition: attachment; filename="' . $name . '"');
+		$safe_name = str_replace(array('"', "\r", "\n"), '', $name);
+		header("Content-Disposition: attachment; filename*=UTF-8''" . rawurlencode($safe_name));
 		header('Content-Length: ' . strlen($body));
 		header('Cache-Control: no-cache');
 		echo $body; // phpcs:ignore WordPress.Security.EscapeOutput
@@ -1053,14 +997,14 @@ class VaultBit_API {
 	 * @return WP_REST_Response
 	 */
 	public function save_gallery_settings($request) {
-		$folder_id = sanitize_text_field($request->get_param('folder_id'));
+		$folder_id = $this->get_text_param($request, 'folder_id');
 
-		if (empty($folder_id)) {
-			return new WP_Error('vaultbit_missing_folder', __('folder_id is required.', 'vaultbit'), array('status' => 400));
+		if (! $this->is_valid_drive_id($folder_id)) {
+			return new WP_Error('vaultbit_missing_folder', __('folder_id is required.', 'vaultbit-for-google-drive'), array('status' => 400));
 		}
 
 		update_option('vaultbit_gallery_folder_id', $folder_id);
-		update_option('vaultbit_gallery_folder_name', sanitize_text_field($request->get_param('folder_name') ?? ''));
+		update_option('vaultbit_gallery_folder_name', $this->get_text_param($request, 'folder_name'));
 
 		return rest_ensure_response(array('saved' => true, 'folder_id' => $folder_id));
 	}
@@ -1084,14 +1028,14 @@ class VaultBit_API {
 	 * @return WP_REST_Response
 	 */
 	public function save_browser_settings($request) {
-		$folder_id = sanitize_text_field($request->get_param('folder_id'));
+		$folder_id = $this->get_text_param($request, 'folder_id');
 
-		if (empty($folder_id)) {
-			return new WP_Error('vaultbit_missing_folder', __('folder_id is required.', 'vaultbit'), array('status' => 400));
+		if (! $this->is_valid_drive_id($folder_id)) {
+			return new WP_Error('vaultbit_missing_folder', __('folder_id is required.', 'vaultbit-for-google-drive'), array('status' => 400));
 		}
 
 		update_option('vaultbit_browser_folder_id', $folder_id);
-		update_option('vaultbit_browser_folder_name', sanitize_text_field($request->get_param('folder_name') ?? ''));
+		update_option('vaultbit_browser_folder_name', $this->get_text_param($request, 'folder_name'));
 
 		return rest_ensure_response(array('saved' => true, 'folder_id' => $folder_id));
 	}
@@ -1134,15 +1078,25 @@ class VaultBit_API {
 
 		foreach ($allowed_keys as $key) {
 			$value = $request->get_param($key);
-
 			if (null === $value) {
 				continue;
 			}
 
+			if (! is_string($value)) {
+				return new WP_Error(
+					'vaultbit_invalid_preference',
+					__('View preference must be grid or list.', 'vaultbit-for-google-drive'),
+					array('status' => 400)
+				);
+			}
 			$value = sanitize_text_field($value);
 
 			if (! in_array($value, array('grid', 'list'), true)) {
-				$value = 'grid';
+				return new WP_Error(
+					'vaultbit_invalid_preference',
+					__('View preference must be grid or list.', 'vaultbit-for-google-drive'),
+					array('status' => 400)
+				);
 			}
 
 			update_user_meta($user_id, 'vaultbit_' . $key, $value);
@@ -1170,10 +1124,10 @@ class VaultBit_API {
 	 * @return WP_REST_Response
 	 */
 	public function save_display_mode($request) {
-		$mode = sanitize_text_field($request->get_param('mode'));
+		$mode = $this->get_text_param($request, 'mode');
 
 		if (! in_array($mode, array('block', 'shortcode'), true)) {
-			return new WP_Error('vaultbit_invalid_mode', __('Invalid display mode.', 'vaultbit'), array('status' => 400));
+			return new WP_Error('vaultbit_invalid_mode', __('Invalid display mode.', 'vaultbit-for-google-drive'), array('status' => 400));
 		}
 
 		update_option('vaultbit_display_mode', $mode);

@@ -15,22 +15,36 @@ if (! defined('WP_UNINSTALL_PLUGIN')) {
 	exit;
 }
 
-// Delete all plugin options
-delete_option('vaultbit_google_tokens');
-delete_option('vaultbit_oauth_state');
-delete_option('vaultbit_display_mode');
-delete_option('vaultbit_gallery_folder_id');
-delete_option('vaultbit_gallery_folder_name');
-delete_option('vaultbit_browser_folder_id');
-delete_option('vaultbit_browser_folder_name');
+global $wpdb;
 
-// Delete all user meta
-$vaultbit_users = get_users(array('fields' => 'ID'));
+$vaultbit_option_names = $wpdb->get_col(
+	$wpdb->prepare(
+		"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
+		$wpdb->esc_like('vaultbit_') . '%'
+	)
+);
+foreach ($vaultbit_option_names as $vaultbit_option_name) {
+	delete_option($vaultbit_option_name);
+}
 
-foreach ($vaultbit_users as $vaultbit_user_id) {
-	delete_user_meta($vaultbit_user_id, 'vaultbit_folder_browser_view');
-	delete_user_meta($vaultbit_user_id, 'vaultbit_gallery_view');
-	delete_user_meta($vaultbit_user_id, 'vaultbit_file_browser_view');
-	delete_user_meta($vaultbit_user_id, 'vaultbit_gallery_block_view');
-	delete_user_meta($vaultbit_user_id, 'vaultbit_file_browser_block_view');
+$vaultbit_transient_names = $wpdb->get_col(
+	$wpdb->prepare(
+		"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
+		$wpdb->esc_like('_transient_vaultbit_') . '%'
+	)
+);
+foreach ($vaultbit_transient_names as $vaultbit_option_name) {
+	if (0 !== strpos($vaultbit_option_name, '_transient_timeout_')) {
+		delete_transient(substr($vaultbit_option_name, strlen('_transient_')));
+	}
+}
+
+foreach (array(
+	'vaultbit_folder_browser_view',
+	'vaultbit_gallery_view',
+	'vaultbit_file_browser_view',
+	'vaultbit_gallery_block_view',
+	'vaultbit_file_browser_block_view',
+) as $vaultbit_meta_key) {
+	delete_metadata('user', 0, $vaultbit_meta_key, '', true);
 }

@@ -10,6 +10,7 @@ import { useState, useEffect } from '@wordpress/element';
 import { useBlockProps } from '@wordpress/block-editor';
 import { Spinner, Button } from '@wordpress/components';
 import apiFetch from '@wordpress/api-fetch';
+import { __ } from '@wordpress/i18n';
 
 import FolderBrowser from './components/FolderBrowser';
 
@@ -69,10 +70,10 @@ function FileIcon({ item, size = 24 }) {
 		);
 	}
 
-	if (item.thumbnailLink) {
+	if (item.thumbnailLink && item.mimeType && item.mimeType.indexOf('image/') === 0) {
 		return (
 			<img
-				src={`${wpApiSettings.root}vaultbit/v1/drive/image?id=${item.id}&size=100`}
+				src={`${wpApiSettings.root}vaultbit/v1/drive/image?id=${item.id}&size=100&_wpnonce=${encodeURIComponent(wpApiSettings.nonce)}`}
 				alt=""
 				loading="lazy"
 				style={{ width: size, height: size, objectFit: 'cover', borderRadius: '4px' }}
@@ -96,6 +97,7 @@ export default function Edit({ attributes, setAttributes }) {
 	const [loading, setLoading] = useState(false);
 	const [browsing, setBrowsing] = useState(false);
 	const [view, setView] = useState('grid');
+	const [previewError, setPreviewError] = useState(false);
 
 	/**
 	 * Load view preference from WordPress user meta.
@@ -107,7 +109,9 @@ export default function Edit({ attributes, setAttributes }) {
 					setView(data.folder_browser_view);
 				}
 			})
-			.catch(() => { });
+			.catch((error) => {
+				console.error('VaultBit: Failed to load block editor preferences', error);
+			});
 	}, []);
 
 	/**
@@ -117,6 +121,7 @@ export default function Edit({ attributes, setAttributes }) {
 		if (!folderId) return;
 
 		setLoading(true);
+		setPreviewError(false);
 
 		apiFetch({
 			path: `/vaultbit/v1/drive/contents?folder_id=${folderId}`,
@@ -126,7 +131,9 @@ export default function Edit({ attributes, setAttributes }) {
 				const files = (res.files || []).map(item => ({ ...item, type: 'file' }));
 				setContents([...folders, ...files]);
 			})
-			.catch(() => {
+			.catch((error) => {
+				console.error('VaultBit: Failed to load file browser preview', error);
+				setPreviewError(true);
 				setContents([]);
 			})
 			.finally(() => {
@@ -152,7 +159,7 @@ export default function Edit({ attributes, setAttributes }) {
 		return (
 			<div {...blockProps}>
 				<div className="vaultbit-block-header">
-					📂 VaultBit File Browser
+					{__('📂 VaultBit File Browser', 'vaultbit-for-google-drive')}
 				</div>
 				<div className="vaultbit-block-browser-wrap">
 					<FolderBrowser
@@ -173,13 +180,13 @@ export default function Edit({ attributes, setAttributes }) {
 				{ /* Header */}
 				<div className="vaultbit-block-preview__header">
 					<span className="vaultbit-block-preview__folder-name">
-						📂 VaultBit File Browser &nbsp;/&nbsp; 📁 {folderName}
+						{__('📂 VaultBit File Browser', 'vaultbit-for-google-drive')} &nbsp;/&nbsp; 📁 {folderName}
 					</span>
 					<Button
 						variant="tertiary"
 						onClick={() => setBrowsing(true)}
 					>
-						Change Folder
+						{__('Change Folder', 'vaultbit-for-google-drive')}
 					</Button>
 				</div>
 
@@ -187,6 +194,12 @@ export default function Edit({ attributes, setAttributes }) {
 				{loading && (
 					<div className="vaultbit-block-preview__loading">
 						<Spinner />
+					</div>
+				)}
+
+				{!loading && previewError && (
+					<div className="vaultbit-block-preview__empty" role="alert">
+						{__('Unable to load this file browser preview. Please try again.', 'vaultbit-for-google-drive')}
 					</div>
 				)}
 
@@ -233,9 +246,9 @@ export default function Edit({ attributes, setAttributes }) {
 				)}
 
 				{ /* Empty state */}
-				{!loading && contents.length === 0 && (
+				{!loading && !previewError && contents.length === 0 && (
 					<div className="vaultbit-block-preview__empty">
-						No files found in this folder.
+						{__('No files found in this folder.', 'vaultbit-for-google-drive')}
 					</div>
 				)}
 

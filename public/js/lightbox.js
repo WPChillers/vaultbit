@@ -5,6 +5,7 @@
  * Supports keyboard navigation and click-to-close.
  */
 (function () {
+	var __ = window.wp.i18n.__;
 
 	// Lightbox state
 	var currentIndex = 0;
@@ -20,10 +21,10 @@
 		lightboxEl = document.createElement('div');
 		lightboxEl.className = 'vaultbit-lightbox';
 		lightboxEl.innerHTML = [
-			'<button class="vaultbit-lightbox__close" aria-label="Close">&times;</button>',
-			'<button class="vaultbit-lightbox__prev" aria-label="Previous">&#8249;</button>',
+			'<button class="vaultbit-lightbox__close" aria-label="' + __('Close', 'vaultbit-for-google-drive') + '">&times;</button>',
+			'<button class="vaultbit-lightbox__prev" aria-label="' + __('Previous', 'vaultbit-for-google-drive') + '">&#8249;</button>',
 			'<img class="vaultbit-lightbox__img" src="" alt="" />',
-			'<button class="vaultbit-lightbox__next" aria-label="Next">&#8250;</button>',
+			'<button class="vaultbit-lightbox__next" aria-label="' + __('Next', 'vaultbit-for-google-drive') + '">&#8250;</button>',
 			'<div class="vaultbit-lightbox__caption"></div>',
 		].join('');
 

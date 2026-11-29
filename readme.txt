@@ -1,4 +1,4 @@
-=== VaultBit ===
+=== VaultBit for Google Drive ===
 Contributors: wpchillers
 Tags: google drive, file manager, gallery, file browser, google drive gallery
 Requires at least: 6.0
@@ -14,7 +14,7 @@ Connect your Google Drive to WordPress. Display files, folders, and images as ga
 
 VaultBit is a WordPress plugin that connects your Google Drive account to your WordPress site. Once connected, you can display your Drive files and folders as beautiful image galleries or interactive file browsers — without any coding.
 
-VaultBit uses your own Google Cloud credentials — your Client ID and Client Secret stay on your server. No third-party middleware is involved. Everything happens directly between your WordPress site and Google.
+VaultBit uses your own Google Cloud credentials — your Client ID and Client Secret stay on your server. Everything happens directly between your WordPress site and Google.
 
 **How it works:**
 1. Create a free Google Cloud project and get your Client ID & Secret (our step-by-step guide makes this easy)
@@ -72,7 +72,7 @@ The admin app uses `@wordpress/scripts` (webpack). Run `npm run start:admin` for
 
 == Installation ==
 
-1. Upload the `vaultbit` folder to the `/wp-content/plugins/` directory, or install directly from the WordPress plugin repository.
+1. Upload the `vaultbit-for-google-drive` folder to the `/wp-content/plugins/` directory, or install directly from the WordPress plugin repository.
 2. Activate the plugin through the **Plugins** menu in WordPress.
 3. Go to **VaultBit** in the WordPress admin menu.
 4. Follow the Connect page instructions to set up your Google Cloud credentials.
@@ -119,15 +119,15 @@ VaultBit connects only to Google's official APIs. See the **External services** 
 == Changelog ==
 
 = 1.1.1 =
-* Fixed: Public REST API endpoints now validate folder/file access against published shortcode/block content
+* Fixed: Public REST API endpoints restrict folder/file access to the configured Drive folders
 * Fixed: OAuth popup callback now uses wp_enqueue_script instead of inline script
 * Fixed: Shortcode warning messages are now properly escaped
 * Added: External services documentation with Google Terms of Service and Privacy Policy links
 * Added: Source code documentation and build instructions in readme
 
 = 1.1.0 =
-* Changed: Architecture update — users now provide their own Google Cloud credentials (no middleware)
-* Changed: OAuth flow updated — direct Google API, no third-party server involved
+* Changed: Architecture update — users now provide their own Google Cloud credentials
+* Changed: OAuth flow updated — direct Google API connection
 * Added: Popup OAuth flow for smoother connection experience
 * Added: Disconnect Only / Full Reset options
 * Added: Deactivate modal on Plugins page with cleanup options

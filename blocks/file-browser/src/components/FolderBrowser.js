@@ -13,13 +13,14 @@
 
 import { useState, useEffect } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
+import { __ } from '@wordpress/i18n';
 
 const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 	const [folders, setFolders] = useState([]);
 	const [files, setFiles] = useState([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState('');
-	const [history, setHistory] = useState([{ id: 'root', name: 'My Drive' }]);
+	const [history, setHistory] = useState([{ id: 'root', name: __('My Drive', 'vaultbit-for-google-drive') }]);
 	const [view, setView] = useState('grid');
 
 	useEffect(() => {
@@ -36,7 +37,9 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 			if (data.file_browser_block_view) {
 				setView(data.file_browser_block_view);
 			}
-		} catch (err) { }
+		} catch (err) {
+			console.error('VaultBit: Failed to load block editor preferences', err);
+		}
 	};
 
 	const saveViewPreference = async (newView) => {
@@ -47,7 +50,9 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 				method: 'POST',
 				data: { file_browser_block_view: newView },
 			});
-		} catch (err) { }
+		} catch (err) {
+			console.error('VaultBit: Failed to save block editor preferences', err);
+		}
 	};
 
 	const currentFolder = () => history[history.length - 1];
@@ -71,10 +76,12 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 				);
 				setFiles(filesOnly);
 			} catch (err) {
+				console.error('VaultBit: Failed to load folder contents', err);
+				setError(__('Failed to load folder contents. Please try again.', 'vaultbit-for-google-drive'));
 				setFiles([]);
 			}
 		} catch (err) {
-			setError('Failed to load folders. Please try again.');
+			setError(__('Failed to load folders. Please try again.', 'vaultbit-for-google-drive'));
 		} finally {
 			setIsLoading(false);
 		}
@@ -151,13 +158,13 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 
 				<div className="vaultbit-folder-browser__actions">
 					<div className="vaultbit-folder-browser__view-toggle">
-						<button onClick={() => saveViewPreference('grid')} className={`vaultbit-folder-browser__view-btn ${view === 'grid' ? 'is-active' : ''}`} title="Grid view">
+						<button onClick={() => saveViewPreference('grid')} className={`vaultbit-folder-browser__view-btn ${view === 'grid' ? 'is-active' : ''}`} title={__('Grid view', 'vaultbit-for-google-drive')}>
 							<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
 								<rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
 								<rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" />
 							</svg>
 						</button>
-						<button onClick={() => saveViewPreference('list')} className={`vaultbit-folder-browser__view-btn ${view === 'list' ? 'is-active' : ''}`} title="List view">
+						<button onClick={() => saveViewPreference('list')} className={`vaultbit-folder-browser__view-btn ${view === 'list' ? 'is-active' : ''}`} title={__('List view', 'vaultbit-for-google-drive')}>
 							<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
 								<line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" />
 								<line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" />
@@ -166,13 +173,13 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 						</button>
 					</div>
 					{onCancel && (
-						<button onClick={onCancel} className="vaultbit-folder-browser__cancel-btn">Cancel</button>
+						<button onClick={onCancel} className="vaultbit-folder-browser__cancel-btn">{__('Cancel', 'vaultbit-for-google-drive')}</button>
 					)}
 				</div>
 			</div>
 
 			<div className="vaultbit-folder-browser__content">
-				{isLoading && <div className="vaultbit-folder-browser__state"><span>Loading...</span></div>}
+				{isLoading && <div className="vaultbit-folder-browser__state"><span>{__('Loading...', 'vaultbit-for-google-drive')}</span></div>}
 				{error && <div className="vaultbit-folder-browser__state is-error">{error}</div>}
 				{isEmpty && (
 					<div className="vaultbit-folder-browser__state">
@@ -180,7 +187,7 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 							<path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" fill="#9ca3af" />
 							<rect x="2" y="8" width="20" height="12" rx="2" fill="#e5e7eb" />
 						</svg>
-						<span>This folder is empty.</span>
+						<span>{__('This folder is empty.', 'vaultbit-for-google-drive')}</span>
 					</div>
 				)}
 
@@ -208,8 +215,8 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 									const iconInfo = getFileIconInfo(file.mimeType);
 									return (
 										<div key={file.id} className="vaultbit-folder-browser__grid-item is-file">
-											{file.thumbnailLink ? (
-												<img src={file.thumbnailLink} alt={file.name} style={{ width: '36px', height: '36px', objectFit: 'cover', borderRadius: '4px' }} referrerPolicy="no-referrer" />
+											{file.mimeType && file.mimeType.indexOf('image/') === 0 ? (
+												<img src={`${wpApiSettings.root}vaultbit/v1/drive/image?id=${encodeURIComponent(file.id)}&size=100&_wpnonce=${encodeURIComponent(wpApiSettings.nonce)}`} alt={file.name} style={{ width: '36px', height: '36px', objectFit: 'cover', borderRadius: '4px' }} />
 											) : (
 												<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke={iconInfo.color} strokeWidth="2">
 													{iconInfo.icon}
@@ -233,15 +240,15 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 											<rect x="2" y="8" width="20" height="12" rx="2" fill="#fbbf24" />
 										</svg>
 										<span className="vaultbit-folder-browser__item-name">{folder.name}</span>
-										{selected === folder.id && <span className="vaultbit-folder-browser__item-check">✓ Selected</span>}
+										{selected === folder.id && <span className="vaultbit-folder-browser__item-check">{__('✓ Selected', 'vaultbit-for-google-drive')}</span>}
 									</div>
 								))}
 								{files.map((file) => {
 									const iconInfo = getFileIconInfo(file.mimeType);
 									return (
 										<div key={file.id} className="vaultbit-folder-browser__list-item is-file">
-											{file.thumbnailLink ? (
-												<img src={file.thumbnailLink} alt={file.name} style={{ width: '18px', height: '18px', objectFit: 'cover', borderRadius: '2px' }} referrerPolicy="no-referrer" />
+											{file.mimeType && file.mimeType.indexOf('image/') === 0 ? (
+												<img src={`${wpApiSettings.root}vaultbit/v1/drive/image?id=${encodeURIComponent(file.id)}&size=100&_wpnonce=${encodeURIComponent(wpApiSettings.nonce)}`} alt={file.name} style={{ width: '18px', height: '18px', objectFit: 'cover', borderRadius: '2px' }} />
 											) : (
 												<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={iconInfo.color} strokeWidth="2">
 													{iconInfo.icon}
@@ -258,7 +265,7 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 			</div>
 
 			<div className="vaultbit-folder-browser__footer">
-				<span>Click to open folder</span>
+				<span>{__('Click to open folder', 'vaultbit-for-google-drive')}</span>
 			</div>
 		</div>
 	);

@@ -6,6 +6,7 @@
  */
 (function ($) {
 	'use strict';
+	var __ = wp.i18n.__;
 
 	// Modal HTML
 	var modalHtml = `
@@ -31,12 +32,13 @@
 				<div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
 					<span style="font-size:22px;">⚠️</span>
 					<h3 style="margin:0; font-size:16px; font-weight:600; color:#1a1a1a;">
-						Before you deactivate VaultBit
+						${__('Before you deactivate VaultBit', 'vaultbit-for-google-drive')}
 					</h3>
 				</div>
 				<p style="margin:0 0 20px; font-size:13px; color:#666;">
-					Would you like to remove your Google Drive connection data?
+					${__('Would you like to remove your Google Drive connection data?', 'vaultbit-for-google-drive')}
 				</p>
+				<p id="vaultbit-deactivate-error" role="alert" style="display:none; color:#b91c1c; font-size:13px;"></p>
 
 				<!-- Disconnect Only -->
 				<button id="vaultbit-deactivate-disconnect" style="
@@ -53,11 +55,10 @@
 				" onmouseover="this.style.borderColor='#9ca3af'" onmouseout="this.style.borderColor='#e5e7eb'">
 					<div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
 						<span style="font-size:16px;">🔌</span>
-						<span style="font-weight:600; font-size:13px; color:#1a1a1a;">Disconnect Only</span>
+						<span style="font-weight:600; font-size:13px; color:#1a1a1a;">${__('Disconnect Only', 'vaultbit-for-google-drive')}</span>
 					</div>
 					<p style="margin:0 0 0 24px; font-size:12px; color:#6b7280;">
-						Removes the Google Drive connection but keeps your Client ID &amp; Secret.
-						You can reconnect quickly after reactivating.
+						${__('Removes the Google Drive connection but keeps your Client ID and Secret. You can reconnect quickly after reactivating.', 'vaultbit-for-google-drive')}
 					</p>
 				</button>
 
@@ -76,11 +77,10 @@
 				" onmouseover="this.style.borderColor='#fca5a5'; this.style.background='#fff5f5'" onmouseout="this.style.borderColor='#fee2e2'; this.style.background='#fff'">
 					<div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
 						<span style="font-size:16px;">🗑️</span>
-						<span style="font-weight:600; font-size:13px; color:#dc2626;">Full Reset</span>
+						<span style="font-weight:600; font-size:13px; color:#dc2626;">${__('Full Reset', 'vaultbit-for-google-drive')}</span>
 					</div>
 					<p style="margin:0 0 0 24px; font-size:12px; color:#6b7280;">
-						Removes everything — connection and your Google Cloud credentials.
-						You'll need to set up again after reactivating.
+						${__('Removes everything — connection and your Google Cloud credentials. You will need to set up again after reactivating.', 'vaultbit-for-google-drive')}
 					</p>
 				</button>
 
@@ -95,7 +95,7 @@
 						text-decoration: underline;
 						padding: 0;
 					">
-						Just deactivate — don't change anything
+						${__('Just deactivate — do not change anything', 'vaultbit-for-google-drive')}
 					</button>
 				</div>
 
@@ -127,11 +127,25 @@
 			beforeSend: function (xhr) {
 				xhr.setRequestHeader('X-WP-Nonce', vaultbitDeactivate.nonce);
 			},
-			complete: function () {
-				// Deactivate regardless of API result
-				proceedDeactivate();
+			success: function (response) {
+				var completed = endpoint === 'auth/disconnect' ? response.disconnected : response.reset;
+				if (completed) {
+					proceedDeactivate();
+					return;
+				}
+				showCleanupError();
+			},
+			error: function () {
+				showCleanupError();
 			},
 		});
+	}
+
+	function showCleanupError() {
+		$('#vaultbit-deactivate-error')
+			.text(__('Could not remove the connection data. Please try again or choose Just deactivate.', 'vaultbit-for-google-drive'))
+			.show();
+		$('#vaultbit-deactivate-disconnect, #vaultbit-deactivate-reset').prop('disabled', false).css('opacity', '');
 	}
 
 	/**

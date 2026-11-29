@@ -13,6 +13,7 @@ blocks/file-browser/build/
 .mcp.json
 
 # Private dev notes — not shipped in the public repo
+CLAUDE.md
 dev-note.md
 resubmit-email.txt
 vaultbit-*.zip

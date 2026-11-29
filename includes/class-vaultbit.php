@@ -80,6 +80,7 @@ class VaultBit {
 	private function init_hooks() {
 		// Register plugin activation hook
 		register_activation_hook(VAULTBIT_FILE, array($this, 'activate'));
+		add_action('admin_init', array($this, 'maybe_redirect_after_activation'), 1);
 
 		// Register plugin deactivation hook
 		register_deactivation_hook(VAULTBIT_FILE, array($this, 'deactivate'));
@@ -97,8 +98,31 @@ class VaultBit {
 	 * @return void
 	 */
 	public function activate() {
-		// Set a flag so we can redirect to welcome/setup page after activation
+		if (is_network_admin() || isset($_GET['activate-multi'])) {
+			return;
+		}
+
 		set_transient('vaultbit_activation_redirect', true, 30);
+	}
+
+	/**
+	 * Redirect to the plugin page once after a standard activation.
+	 *
+	 * @return void
+	 */
+	public function maybe_redirect_after_activation() {
+		if (! get_transient('vaultbit_activation_redirect')) {
+			return;
+		}
+
+		delete_transient('vaultbit_activation_redirect');
+
+		if (is_network_admin() || ! current_user_can('manage_options') || wp_doing_ajax()) {
+			return;
+		}
+
+		wp_safe_redirect(admin_url('admin.php?page=vaultbit'));
+		exit;
 	}
 
 	/**

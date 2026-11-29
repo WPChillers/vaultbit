@@ -5,8 +5,8 @@
 	"scripts": {
 		"start": "wp-scripts start blocks/gallery/src/index.js --output-path=blocks/gallery/build",
 		"start:browser": "wp-scripts start blocks/file-browser/src/index.js --output-path=blocks/file-browser/build",
-		"start:admin": "cd admin/app && wp-scripts start --source-path=admin/app/src --output-path=build",
-		"build": "wp-scripts build blocks/gallery/src/index.js --output-path=blocks/gallery/build && wp-scripts build blocks/file-browser/src/index.js --output-path=blocks/file-browser/build && cd admin/app && wp-scripts build --source-path=admin/app/src --output-path=build",
+		"start:admin": "wp-scripts start admin/app/src/index.js --output-path=admin/app/build",
+		"build": "wp-scripts build blocks/gallery/src/index.js --output-path=blocks/gallery/build && wp-scripts build blocks/file-browser/src/index.js --output-path=blocks/file-browser/build && wp-scripts build admin/app/src/index.js --output-path=admin/app/build",
 		"package": "bash build-release.sh"
 	},
 	"devDependencies": {

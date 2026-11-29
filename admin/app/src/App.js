@@ -18,7 +18,7 @@ const App = () => {
 	const [displayMode, setDisplayMode] = useState(vaultbitAdminData.displayMode || '');
 
 	return (
-		<div className="vaultbit-admin drv-min-h-screen drv-bg-gray-50">
+		<div className="vaultbit-admin vb-min-h-screen vb-bg-gray-50">
 			<Header
 				activePage={activePage}
 				onNavigate={setActivePage}

@@ -70,7 +70,6 @@ class VaultBit_Gallery {
 		$atts = shortcode_atts(
 			array(
 				'folder_id'   => '',
-				'limit'       => 50,
 				'columns'     => 3,
 				'_from_block' => '',
 			),
@@ -80,30 +79,35 @@ class VaultBit_Gallery {
 
 		// Show warning if block mode is active (skip if called from block renderer)
 		if (get_option('vaultbit_display_mode') === 'block' && empty($atts['_from_block'])) {
-			return '<div class="vaultbit-mode-warning">⚠️ ' . esc_html(__('This shortcode is disabled because VaultBit is set to Block mode. Please use the VaultBit Gallery block instead, or switch to Shortcode mode in VaultBit settings.', 'vaultbit')) . '</div>';
+			return '<div class="vaultbit-mode-warning">⚠️ ' . esc_html(__('This shortcode is disabled because VaultBit is set to Block mode. Please use the VaultBit Gallery block instead, or switch to Shortcode mode in VaultBit settings.', 'vaultbit-for-google-drive')) . '</div>';
 		}
 
-		if (empty($atts['folder_id'])) {
-			return $this->render_error(__('Please provide a folder_id attribute.', 'vaultbit'));
+		$saved_folder_id = (string) get_option('vaultbit_gallery_folder_id', '');
+		$folder_id = empty($atts['folder_id']) ? $saved_folder_id : sanitize_text_field($atts['folder_id']);
+
+		if (empty($saved_folder_id) || empty($folder_id)) {
+			return $this->render_error(__('Choose a Gallery folder in VaultBit settings first.', 'vaultbit-for-google-drive'));
+		}
+
+		if ($folder_id !== $saved_folder_id) {
+			return $this->render_error(__('This shortcode can only display the configured Gallery folder.', 'vaultbit-for-google-drive'));
 		}
 
 		if (! VaultBit_Auth::instance()->is_connected()) {
-			return $this->render_error(__('Google Drive is not connected.', 'vaultbit'));
+			return $this->render_error(__('Google Drive is not connected.', 'vaultbit-for-google-drive'));
 		}
 
-		$images = VaultBit_Drive::instance()->get_images(
-			sanitize_text_field($atts['folder_id']),
-			absint($atts['limit'])
-		);
+		$images = VaultBit_Drive::instance()->get_images($folder_id);
 
 		if (is_wp_error($images)) {
 			return $this->render_error($images->get_error_message());
 		}
 
 		if (empty($images)) {
-			return $this->render_error(__('No images found in this folder.', 'vaultbit'));
+			return $this->render_error(__('No images found in this folder.', 'vaultbit-for-google-drive'));
 		}
 
+		$atts['folder_id'] = $folder_id;
 		return $this->render_gallery($images, $atts);
 	}
 
@@ -131,11 +135,13 @@ class VaultBit_Gallery {
 
 			// Proxy image through WordPress to keep Google Drive files private
 			$folder_id = sanitize_text_field($atts['folder_id']);
+			$access = VaultBit_API::instance()->create_public_access_token($file_id, $folder_id, 'image');
 			$thumb_url = add_query_arg(
 				array(
 					'id'        => $file_id,
 					'size'      => 400,
 					'folder_id' => $folder_id,
+					'access'    => $access,
 				),
 				rest_url('vaultbit/v1/drive/image')
 			);
@@ -144,6 +150,7 @@ class VaultBit_Gallery {
 					'id'        => $file_id,
 					'size'      => 1600,
 					'folder_id' => $folder_id,
+					'access'    => $access,
 				),
 				rest_url('vaultbit/v1/drive/image')
 			);
@@ -168,6 +175,10 @@ class VaultBit_Gallery {
 	 * @return string HTML output.
 	 */
 	private function render_error($message) {
+		if (! current_user_can('manage_options')) {
+			return '';
+		}
+
 		return '<div class="vaultbit-error">' . esc_html($message) . '</div>';
 	}
 
@@ -181,7 +192,8 @@ class VaultBit_Gallery {
 	public function enqueue_assets() {
 		global $post;
 
-		if (! is_a($post, 'WP_Post') || ! has_shortcode($post->post_content, 'vaultbit_gallery')) {
+		if (! is_a($post, 'WP_Post')
+			|| (! has_shortcode($post->post_content, 'vaultbit_gallery') && ! has_block('vaultbit/gallery', $post))) {
 			return;
 		}
 
@@ -195,10 +207,11 @@ class VaultBit_Gallery {
 		wp_enqueue_script(
 			'vaultbit-lightbox',
 			VAULTBIT_URL . 'public/js/lightbox.js',
-			array(),
+			array('wp-i18n'),
 			VAULTBIT_VERSION,
 			true
 		);
+		wp_set_script_translations('vaultbit-lightbox', 'vaultbit-for-google-drive');
 
 		wp_enqueue_script(
 			'vaultbit-gallery',

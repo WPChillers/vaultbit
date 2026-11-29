@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Plugin Name:       VaultBit
+ * Plugin Name:       VaultBit for Google Drive
  * Plugin URI:        https://wpchillers.com/vaultbit
  * Description:       Connect Google Drive with WordPress. Display files and folders as galleries, file browsers, and more.
  * Version:           1.1.1
@@ -11,7 +11,7 @@
  * Author URI:        https://wpchillers.com
  * License:           GPL v2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       vaultbit
+ * Text Domain:       vaultbit-for-google-drive
  */
 
 // Prevent direct file access

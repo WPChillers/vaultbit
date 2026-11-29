@@ -6,11 +6,10 @@
  */
 (function () {
 	var data = window.vaultbitOAuthData || {};
-	var adminUrl = window.vaultbitOAuthAdminUrl || '';
 	var fallbackUrl = window.vaultbitOAuthFallbackUrl || '';
 
 	if (window.opener && !window.opener.closed) {
-		window.opener.postMessage(data, adminUrl);
+		window.opener.postMessage(data, window.location.origin);
 		window.close();
 	} else if (fallbackUrl) {
 		window.location.href = fallbackUrl;

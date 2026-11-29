@@ -1,7 +1,7 @@
 module.exports = {
-	prefix: 'drv-',
+	prefix: 'vb-',
 	content: [
-		'./src/**/*.{js,jsx}',
+		'./admin/app/src/**/*.{js,jsx}',
 	],
 	corePlugins: {
 		preflight: false,

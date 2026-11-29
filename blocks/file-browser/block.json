@@ -2,6 +2,7 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "vaultbit/file-browser",
+	"version": "1.1.1",
 	"title": "VaultBit File Browser",
 	"icon": "portfolio",
 	"description": "Display Google Drive files and folders as a browsable file browser.",
@@ -11,7 +12,7 @@
 		"google drive",
 		"files"
 	],
-	"textdomain": "vaultbit",
+	"textdomain": "vaultbit-for-google-drive",
 	"editorScript": "file:./build/index.js",
 	"editorStyle": "file:./build/index.css",
 	"attributes": {

@@ -10,6 +10,7 @@ import { useState, useEffect } from '@wordpress/element';
 import { useBlockProps } from '@wordpress/block-editor';
 import { Spinner, Button } from '@wordpress/components';
 import apiFetch from '@wordpress/api-fetch';
+import { __ } from '@wordpress/i18n';
 
 import FolderBrowser from './components/FolderBrowser';
 
@@ -20,6 +21,7 @@ export default function Edit({ attributes, setAttributes }) {
 	const [images, setImages] = useState([]);
 	const [loading, setLoading] = useState(false);
 	const [browsing, setBrowsing] = useState(false);
+	const [previewError, setPreviewError] = useState(false);
 
 	/**
 	 * Fetch images when folderId is set or changed.
@@ -28,6 +30,7 @@ export default function Edit({ attributes, setAttributes }) {
 		if (!folderId) return;
 
 		setLoading(true);
+		setPreviewError(false);
 
 		apiFetch({
 			path: `/vaultbit/v1/drive/images?folder_id=${folderId}`,
@@ -35,7 +38,9 @@ export default function Edit({ attributes, setAttributes }) {
 			.then((res) => {
 				setImages(res.images || []);
 			})
-			.catch(() => {
+			.catch((error) => {
+				console.error('VaultBit: Failed to load gallery preview', error);
+				setPreviewError(true);
 				setImages([]);
 			})
 			.finally(() => {
@@ -63,7 +68,7 @@ export default function Edit({ attributes, setAttributes }) {
 		return (
 			<div {...blockProps}>
 				<div className="vaultbit-block-header">
-					📷 VaultBit Gallery
+					{__('📷 VaultBit Gallery', 'vaultbit-for-google-drive')}
 				</div>
 				<div className="vaultbit-block-browser-wrap">
 					<FolderBrowser
@@ -83,7 +88,7 @@ export default function Edit({ attributes, setAttributes }) {
 				{ /* Header */}
 				<div className="vaultbit-block-preview__header">
 					<span className="vaultbit-block-preview__folder-name">
-						📷 VaultBit Gallery &nbsp;/&nbsp; 📁 {folderName}
+						{__('📷 VaultBit Gallery', 'vaultbit-for-google-drive')} &nbsp;/&nbsp; 📁 {folderName}
 					</span>
 					<Button
 						variant="tertiary"
@@ -91,7 +96,7 @@ export default function Edit({ attributes, setAttributes }) {
 							setBrowsing(true);
 						}}
 					>
-						Change Folder
+						{__('Change Folder', 'vaultbit-for-google-drive')}
 					</Button>
 				</div>
 
@@ -99,6 +104,12 @@ export default function Edit({ attributes, setAttributes }) {
 				{loading && (
 					<div className="vaultbit-block-preview__loading">
 						<Spinner />
+					</div>
+				)}
+
+				{!loading && previewError && (
+					<div className="vaultbit-block-preview__empty" role="alert">
+						{__('Unable to load this gallery preview. Please try again.', 'vaultbit-for-google-drive')}
 					</div>
 				)}
 
@@ -111,7 +122,7 @@ export default function Edit({ attributes, setAttributes }) {
 								className="vaultbit-block-preview__item"
 							>
 								<img
-									src={`${wpApiSettings.root}vaultbit/v1/drive/image?id=${image.id}&size=small`}
+									src={`${wpApiSettings.root}vaultbit/v1/drive/image?id=${image.id}&size=100&_wpnonce=${encodeURIComponent(wpApiSettings.nonce)}`}
 									alt={image.name}
 									loading="lazy"
 								/>
@@ -121,9 +132,9 @@ export default function Edit({ attributes, setAttributes }) {
 				)}
 
 				{ /* Empty state */}
-				{!loading && images.length === 0 && (
+				{!loading && !previewError && images.length === 0 && (
 					<div className="vaultbit-block-preview__empty">
-						No images found in this folder.
+						{__('No images found in this folder.', 'vaultbit-for-google-drive')}
 					</div>
 				)}
 			</div>

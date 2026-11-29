@@ -5,7 +5,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
-PLUGIN_NAME="$(basename "$ROOT")"
+PLUGIN_NAME="vaultbit-for-google-drive"
 VERSION="${1:-$(sed -n 's/^Stable tag:[[:space:]]*//p' readme.txt | head -n 1 | tr -d '\r')}"
 VERSION="${VERSION:-1.0.0}"
 if [[ ! "$VERSION" =~ ^[0-9]+(\.[0-9]+){0,3}([A-Za-z0-9.-]*)$ ]]; then
@@ -65,6 +65,9 @@ excluded_files = {
     "resubmit-email.txt",
     "error_log",
     "php_errorlog",
+    "CLAUDE.md",
+    "postcss.config.js",
+    "tailwind.config.js",
 }
 
 with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
@@ -86,7 +89,7 @@ with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as archive:
                 continue
             if filename in {"package.json", "package-lock.json"}:
                 continue
-            if filename.endswith(".zip") or filename.endswith(".log"):
+            if filename.endswith((".zip", ".log", ".map")):
                 continue
             if filename.startswith(".env."):
                 continue

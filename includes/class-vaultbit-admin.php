@@ -78,8 +78,8 @@ class VaultBit_Admin {
 	 */
 	public function register_menu() {
 		add_menu_page(
-			__('VaultBit', 'vaultbit'),
-			__('VaultBit', 'vaultbit'),
+			__('VaultBit', 'vaultbit-for-google-drive'),
+			__('VaultBit', 'vaultbit-for-google-drive'),
 			'manage_options',
 			$this->menu_slug,
 			array($this, 'render_app'),
@@ -104,7 +104,7 @@ class VaultBit_Admin {
 	 * @return void
 	 */
 	public function enqueue_assets($hook) {
-		if (strpos($hook, $this->menu_slug) === false) {
+		if ('toplevel_page_' . $this->menu_slug !== $hook) {
 			return;
 		}
 
@@ -124,6 +124,7 @@ class VaultBit_Admin {
 			$asset_file['version'],
 			true
 		);
+		wp_set_script_translations('vaultbit-admin-app', 'vaultbit-for-google-drive');
 
 		wp_enqueue_style(
 			'vaultbit-admin-tailwind',
@@ -143,7 +144,6 @@ class VaultBit_Admin {
 			'vaultbit-admin-app',
 			'vaultbitAdminData',
 			array(
-				'ajaxUrl'     => admin_url('admin-ajax.php'),
 				'restUrl'     => rest_url('vaultbit/v1/'),
 				'nonce'       => wp_create_nonce('wp_rest'),
 				'version'     => VAULTBIT_VERSION,
@@ -167,10 +167,11 @@ class VaultBit_Admin {
 		wp_enqueue_script(
 			'vaultbit-deactivate-modal',
 			VAULTBIT_URL . 'admin/js/deactivate-modal.js',
-			array('jquery'),
+			array('jquery', 'wp-i18n'),
 			VAULTBIT_VERSION,
 			true
 		);
+		wp_set_script_translations('vaultbit-deactivate-modal', 'vaultbit-for-google-drive');
 
 		wp_localize_script(
 			'vaultbit-deactivate-modal',
@@ -194,7 +195,7 @@ class VaultBit_Admin {
 		$settings_link = sprintf(
 			'<a href="%s">%s</a>',
 			admin_url('admin.php?page=' . $this->menu_slug),
-			__('Settings', 'vaultbit')
+			__('Settings', 'vaultbit-for-google-drive')
 		);
 
 		array_unshift($links, $settings_link);

@@ -23,32 +23,32 @@ $vaultbit-warning: #d97706;
 	color: var(--vaultbit-admin-text);
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
 
-	.drv-max-w-4xl {
+	.vb-max-w-4xl {
 		max-width: 1180px;
 	}
 
-	.drv-bg-white.drv-rounded-lg.drv-border {
+	.vb-bg-white.vb-rounded-lg.vb-border {
 		border-color: var(--vaultbit-admin-border);
 		border-radius: 6px;
 		box-shadow: var(--vaultbit-admin-shadow);
 		padding: 24px;
 	}
 
-	.drv-text-gray-800 {
+	.vb-text-gray-800 {
 		color: var(--vaultbit-admin-text);
 	}
 
-	.drv-text-gray-500,
-	.drv-text-gray-600 {
+	.vb-text-gray-500,
+	.vb-text-gray-600 {
 		color: var(--vaultbit-admin-muted);
 	}
 
-	.drv-text-gray-400 {
+	.vb-text-gray-400 {
 		color: #94a3b8;
 	}
 
-	button.drv-bg-blue-600,
-	button.drv-bg-gray-800 {
+	button.vb-bg-blue-600,
+	button.vb-bg-gray-800 {
 		background: var(--vaultbit-admin-primary) !important;
 		border: 1px solid var(--vaultbit-admin-primary) !important;
 		border-radius: 4px;
@@ -63,7 +63,7 @@ $vaultbit-warning: #d97706;
 		}
 	}
 
-	input.drv-border {
+	input.vb-border {
 		border-color: #cbd5e1;
 		border-radius: 4px;
 		min-height: 40px;
@@ -184,16 +184,16 @@ $vaultbit-warning: #d97706;
 		padding: 16px 16px 0;
 	}
 
-	.vaultbit-admin .drv-px-6 {
+	.vaultbit-admin .vb-px-6 {
 		padding-left: 16px;
 		padding-right: 16px;
 	}
 
-	.vaultbit-admin .drv-bg-white.drv-rounded-lg.drv-border {
+	.vaultbit-admin .vb-bg-white.vb-rounded-lg.vb-border {
 		padding: 20px;
 	}
 
-	.vaultbit-admin .drv-grid-cols-2 {
+	.vaultbit-admin .vb-grid-cols-2 {
 		grid-template-columns: 1fr;
 	}
 
