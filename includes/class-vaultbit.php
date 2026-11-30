@@ -98,6 +98,7 @@ class VaultBit {
 	 * @return void
 	 */
 	public function activate() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Core bulk activation flag, presence check only.
 		if (is_network_admin() || isset($_GET['activate-multi'])) {
 			return;
 		}

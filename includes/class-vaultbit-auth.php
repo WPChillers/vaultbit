@@ -206,6 +206,7 @@ class VaultBit_Auth {
 	 * @return void
 	 */
 	public function handle_callback() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- OAuth redirect from Google cannot carry a WordPress nonce; the request is checked with manage_options and validated by the OAuth state parameter.
 		if (! isset($_GET['vaultbit_oauth']) || '1' !== $_GET['vaultbit_oauth']) {
 			return;
 		}
@@ -281,6 +282,7 @@ class VaultBit_Auth {
 
 		wp_safe_redirect(admin_url('admin.php?page=vaultbit&vaultbit_connected=1'));
 		exit;
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 	/**
 	 * Output a minimal HTML page for popup flow.
@@ -567,6 +569,7 @@ class VaultBit_Auth {
 	private function delete_plugin_options() {
 		global $wpdb;
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup lookup by prefix; deletion uses delete_option() so caches stay in sync.
 		$option_names = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
@@ -577,6 +580,7 @@ class VaultBit_Auth {
 			delete_option($option_name);
 		}
 
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup lookup by prefix; deletion uses delete_transient() so caches stay in sync.
 		$transient_names = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
@@ -601,10 +605,12 @@ class VaultBit_Auth {
 	 * @return void
 	 */
 	public function show_error_notice() {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only admin notice; value is sanitized and escaped, no state change.
 		if (! current_user_can('manage_options') || ! isset($_GET['vaultbit_error'])) {
 			return;
 		}
 		$error = sanitize_text_field(wp_unslash($_GET['vaultbit_error']));
 		echo '<div class="notice notice-error"><p>' . esc_html__('VaultBit: Google authentication failed. Error: ', 'vaultbit') . esc_html($error) . '</p></div>';
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 }

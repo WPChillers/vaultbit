@@ -17,6 +17,7 @@ if (! defined('WP_UNINSTALL_PLUGIN')) {
 
 global $wpdb;
 
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Uninstall cleanup lookup by prefix; deletion uses delete_option().
 $vaultbit_option_names = $wpdb->get_col(
 	$wpdb->prepare(
 		"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
@@ -27,6 +28,7 @@ foreach ($vaultbit_option_names as $vaultbit_option_name) {
 	delete_option($vaultbit_option_name);
 }
 
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Uninstall cleanup lookup by prefix; deletion uses delete_transient().
 $vaultbit_transient_names = $wpdb->get_col(
 	$wpdb->prepare(
 		"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",

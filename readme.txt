@@ -2,7 +2,7 @@
 Contributors: wpchillers
 Tags: google drive, file manager, gallery, file browser, google drive gallery
 Requires at least: 6.0
-Tested up to: 7.0
+Tested up to: 7.1
 Stable tag: 1.1.1
 Requires PHP: 7.4
 License: GPLv2 or later
@@ -12,126 +12,149 @@ Connect your Google Drive to WordPress. Display files, folders, and images as ga
 
 == Description ==
 
-VaultBit is a WordPress plugin that connects your Google Drive account to your WordPress site. Once connected, you can display your Drive files and folders as beautiful image galleries or interactive file browsers — without any coding.
+VaultBit connects your Google Drive account to your WordPress site. Once connected, you can display your Drive files and folders as image galleries or interactive file browsers, without any coding.
 
-VaultBit uses your own Google Cloud credentials — your Client ID and Client Secret stay on your server. Everything happens directly between your WordPress site and Google.
+VaultBit uses your own Google Cloud credentials. Your Client ID and Client Secret are stored in your own WordPress database and are sent only to Google. Everything happens directly between your WordPress site and Google.
 
 **How it works:**
-1. Create a free Google Cloud project and get your Client ID & Secret (our step-by-step guide makes this easy)
-2. Enter your credentials in the VaultBit Connect page
+
+1. Create a free Google Cloud project and get your Client ID and Client Secret (our step-by-step guide makes this easy)
+2. Enter your credentials on the VaultBit Connect page
 3. Connect your Google Drive with one click
-4. Choose a folder and display it on any page using a Gutenberg block or shortcode
+4. Choose a folder and display it on any page using a Gutenberg block or a shortcode
 
 **Features:**
+
 * Google Drive OAuth 2.0 connection using your own Google Cloud credentials
-* Image Gallery — display images from a Drive folder
-* File Browser — browse and download files from a Drive folder
-* Gutenberg Block — Gallery block for the block editor
-* Gutenberg Block — File Browser block for the block editor
-* Shortcode support — `[vaultbit_gallery]` and `[vaultbit_browser]`
+* Read-only access to your Drive (drive.readonly scope)
+* Image Gallery: display the images of a Drive folder, with lightbox
+* File Browser: let visitors browse subfolders and download files from a Drive folder
+* Gutenberg blocks for the Gallery and the File Browser
+* Shortcodes: `[vaultbit_gallery]` and `[vaultbit_browser]`
 * Grid and List view toggle
-* Secure image proxy — serves Drive images without exposing private URLs
-* Popup OAuth flow — connect without leaving the admin page
+* Secure proxy: Drive images and downloads are served through your site, so private Drive URLs are never exposed
+* Signed access links: visitors can only reach files inside the folders you selected
+* Popup OAuth flow: connect without leaving the admin page
 * Disconnect Only or Full Reset options
 
-**Privacy & Security:**
-VaultBit uses Google OAuth 2.0 with your own Google Cloud credentials. Your Client ID and Client Secret are stored securely in your own WordPress database — they never leave your server. No third-party services are involved in the authentication process.
+**Privacy and security:**
+
+VaultBit uses Google OAuth 2.0 with your own Google Cloud credentials. Your credentials and tokens are stored in your WordPress database and are sent only to Google. No services other than Google are involved. VaultBit does not copy your Drive files to your server and never changes or shares them.
 
 == External services ==
 
-This plugin connects to Google APIs to authenticate your Google account and read files from your Google Drive. These services are required for the plugin to function.
+This plugin connects to Google services to authenticate your Google account and to read files from your Google Drive. These services are required for the plugin to work. No other external services are used.
+
+Site visitors never connect to Google directly. Galleries, file lists, image thumbnails and downloads are requested by your WordPress server and served through your site, so visitor data (such as IP addresses) is not sent to Google by this plugin.
 
 **Google OAuth 2.0** (accounts.google.com, oauth2.googleapis.com)
-Used to authenticate the WordPress site administrator's Google account via OAuth 2.0. When you click "Connect Google Drive", you are redirected to Google's authorization page. After you approve access, Google sends an authorization code back to your WordPress site, which is exchanged for access and refresh tokens. The tokens are stored in your WordPress database. Data sent: OAuth client ID, client secret, authorization code, and refresh token (during token refresh). Sent when: connecting or reconnecting Google Drive, and when access tokens expire.
+Used to authenticate the site administrator's Google account. When you click "Connect Google Drive", your browser opens Google's consent page at accounts.google.com. After you approve access, Google sends an authorization code back to your site, and your server exchanges it at oauth2.googleapis.com for access and refresh tokens, which are stored in your WordPress database.
+Data sent: OAuth Client ID, Client Secret, redirect URI, authorization code, and the refresh token (during token refresh).
+Sent when: you connect or reconnect Google Drive, and when the access token expires and is refreshed.
 Terms of Service: https://policies.google.com/terms
 Privacy Policy: https://policies.google.com/privacy
 
-**Google Drive API** (googleapis.com, drive.google.com)
-Used to list folders and files, fetch image thumbnails, and download files from the Google Drive account you connected. Data sent: OAuth access token (in the Authorization header) and API query parameters (folder IDs, file IDs). Sent when: browsing folders in the admin, rendering galleries or file browsers on the frontend, loading image thumbnails, or downloading files.
-Terms of Service: https://policies.google.com/terms
+**Google Drive API** (www.googleapis.com, googleusercontent.com)
+Used to list folders and files, load image thumbnails, and download files from the Google Drive account you connected. Requests are made by your WordPress server. Thumbnails are loaded from the thumbnail address returned by the Drive API, which is hosted on googleusercontent.com.
+Data sent: the OAuth access token (in the Authorization header) and the requested folder or file IDs.
+Sent when: you browse folders in the admin, a page with a gallery or file browser is viewed, an image thumbnail is loaded, or a visitor downloads a file.
+Terms of Service: https://developers.google.com/terms
 Privacy Policy: https://policies.google.com/privacy
 
-**Google User Info API** (googleapis.com/oauth2/v3/userinfo)
-Used to display the connected Google account name, email, and profile picture on the VaultBit Connect page in the WordPress admin. Data sent: OAuth access token (in the Authorization header). Sent when: viewing the Connect page while Google Drive is connected.
-Terms of Service: https://policies.google.com/terms
+**Google User Info API** (www.googleapis.com)
+Used to show the connected Google account's name, email address and profile picture on the VaultBit Connect page in the WordPress admin. Your server sends the request. The profile picture is then loaded by the administrator's browser from googleusercontent.com.
+Data sent: the OAuth access token (in the Authorization header).
+Sent when: an administrator opens the Connect page while Google Drive is connected.
+Terms of Service: https://developers.google.com/terms
 Privacy Policy: https://policies.google.com/privacy
 
-No other third-party or external services are used.
+VaultBit's use of information received from Google APIs follows the Google API Services User Data Policy, including the Limited Use requirements: https://developers.google.com/terms/api-services-user-data-policy
 
 == Source Code ==
 
 The human-readable source code and build configuration are maintained in the public repository:
 
-Public repository: https://github.com/wpchillers/vaultbit
+https://github.com/wpchillers/vaultbit
 
 **Building from source:**
 
-The plugin package includes the compiled JavaScript and CSS required to run the admin app and Gutenberg blocks. To rebuild these assets, run `npm ci` and `npm run build` from the plugin root directory.
+The plugin package includes the compiled JavaScript and CSS for the admin app and the Gutenberg blocks. To rebuild these assets, run `npm ci` and then `npm run build` from the plugin root directory.
 
-The admin app uses `@wordpress/scripts` (webpack). Run `npm run start:admin` for admin development with hot reload. The Gutenberg block development scripts are `npm run start` and `npm run start:browser`.
+The admin app and the blocks use `@wordpress/scripts` (webpack). For development with live rebuilds, run `npm run start:admin` (admin app), `npm run start` (Gallery block) or `npm run start:browser` (File Browser block).
 
 == Installation ==
 
-1. Upload the `vaultbit` folder to the `/wp-content/plugins/` directory, or install directly from the WordPress plugin repository.
+1. Upload the `vaultbit` folder to the `/wp-content/plugins/` directory, or install the plugin from the WordPress plugin directory.
 2. Activate the plugin through the **Plugins** menu in WordPress.
 3. Go to **VaultBit** in the WordPress admin menu.
 4. Follow the Connect page instructions to set up your Google Cloud credentials.
-5. Click **Connect Google Drive** to authorize with your Google Account.
+5. Click **Connect Google Drive** to authorize with your Google account.
 6. Choose your display mode (Block or Shortcode).
 7. Add the VaultBit Gallery or File Browser block to any page, or use the shortcodes.
 
 == Frequently Asked Questions ==
 
-= Why is the plugin called "VaultBit"? =
-
-"VaultBit" is an original, invented name — not an abbreviation of "Drive" or "Google Drive." It was chosen as a distinct brand identity for this WordPress plugin. The plugin clearly describes its purpose in its full name and description ("Connect Google Drive to WordPress") and does not claim affiliation with Google. Google Drive is referenced only to describe the integration, which is standard practice for third-party connector plugins.
-
 = Is my Google account data safe? =
-Yes. VaultBit uses your own Google Cloud credentials — your Client ID and Client Secret are stored only in your WordPress database and never leave your server. No third-party services are involved in authentication. VaultBit only requests read-only access to your Drive files.
+
+Yes. VaultBit uses your own Google Cloud credentials. Your Client ID, Client Secret and tokens are stored only in your WordPress database and are sent only to Google. VaultBit requests read-only access to your Drive and never changes, deletes or shares your files.
 
 = Do I need a Google Cloud account? =
-Yes, you need a free Google Cloud account to create your OAuth credentials. Our step-by-step setup guide walks you through the entire process in about 10 minutes.
+
+Yes, you need a free Google Cloud account to create your OAuth credentials. Our step-by-step setup guide walks you through the process in about 10 minutes.
 
 = Do my site visitors need a Google account? =
-No. Only the WordPress site administrator needs to connect a Google account. Visitors can view galleries and browse files without any Google login.
+
+No. Only the site administrator connects a Google account. Visitors can view galleries and browse files without signing in to Google.
+
+= Can visitors see other files in my Google Drive? =
+
+No. Visitors can only reach the Gallery folder and the File Browser folder you selected (and its subfolders). Every image and download link is signed by your site and only works for that file and folder.
 
 = What display modes are available? =
-VaultBit supports two display modes — Block mode (Gutenberg blocks) and Shortcode mode. You can choose your preferred mode from the Connect page.
+
+VaultBit supports two display modes: Block mode (Gutenberg blocks) and Shortcode mode. You can choose your preferred mode on the Connect page.
 
 = What are the available shortcodes? =
+
 * Gallery: `[vaultbit_gallery folder_id="YOUR_FOLDER_ID"]`
 * File Browser: `[vaultbit_browser folder_id="YOUR_FOLDER_ID"]`
 
 = Does VaultBit store my Drive files on my server? =
-No. Files are accessed in real time from Google Drive and served through a secure proxy. Nothing is stored on your server.
+
+No. Files are read from Google Drive in real time and served through a secure proxy. Nothing is stored on your server.
 
 = Which external services does VaultBit use? =
-VaultBit connects only to Google's official APIs. See the **External services** section above for full details including terms of service and privacy policy links.
+
+Only Google services. See the **External services** section above for details, including the terms of service and privacy policy links.
 
 == Screenshots ==
 
-1. Connect page — set up your Google Cloud credentials and connect your Google Drive
-2. Folder browser — browse your Drive folders in grid or list view
-3. Gallery block — display images from Google Drive
-4. File browser — browse and download files from Google Drive
-5. Frontend gallery — image gallery on your WordPress site
+1. Connect page: set up your Google Cloud credentials and connect your Google Drive
+2. Folder browser: browse your Drive folders in grid or list view
+3. Gallery block: display images from Google Drive
+4. File browser: browse and download files from Google Drive
+5. Frontend gallery: image gallery on your WordPress site
 
 == Changelog ==
 
 = 1.1.1 =
-* Fixed: Public REST API endpoints restrict folder/file access to the configured Drive folders
-* Fixed: OAuth popup callback now uses wp_enqueue_script instead of inline script
+* Changed: Plugin renamed to VaultBit for Google Drive, with slug and text domain `vaultbit`
+* Security: Public image, folder and download endpoints now require a signed access link bound to the file, the selected folder and the request type
+* Security: Public endpoints only allow files inside the folders selected in the plugin settings
+* Security: Added the X-Content-Type-Options nosniff header to proxied images and downloads
+* Fixed: Gallery image links keep working on sites that use page caching
+* Fixed: OAuth popup callback now uses wp_enqueue_script instead of an inline script
 * Fixed: Shortcode warning messages are now properly escaped
-* Added: External services documentation with Google Terms of Service and Privacy Policy links
-* Added: Source code documentation and build instructions in readme
+* Added: External services documentation with Google terms of service and privacy policy links
+* Added: Source code section and build instructions
 
 = 1.1.0 =
-* Changed: Architecture update — users now provide their own Google Cloud credentials
-* Changed: OAuth flow updated — direct Google API connection
-* Added: Popup OAuth flow for smoother connection experience
-* Added: Disconnect Only / Full Reset options
-* Added: Deactivate modal on Plugins page with cleanup options
-* Fixed: Token refresh now works directly via Google API
+* Changed: Users now provide their own Google Cloud credentials
+* Changed: OAuth flow connects directly to Google
+* Added: Popup OAuth flow for a smoother connection experience
+* Added: Disconnect Only and Full Reset options
+* Added: Deactivate modal on the Plugins page with cleanup options
+* Fixed: Token refresh now works directly through the Google API
 
 = 1.0.0 =
 * Initial release
@@ -147,10 +170,10 @@ VaultBit connects only to Google's official APIs. See the **External services** 
 == Upgrade Notice ==
 
 = 1.1.1 =
-Security and compliance improvements for WordPress.org guidelines. Recommended update.
+Security update: signed access links for public images and downloads, and WordPress.org compliance fixes. Recommended for all users.
 
 = 1.1.0 =
-Architecture update — you will need to set up your own Google Cloud credentials after updating. See the Connect page for instructions.
+Architecture update: you will need to set up your own Google Cloud credentials after updating. See the Connect page for instructions.
 
 = 1.0.0 =
 Initial release of VaultBit.
