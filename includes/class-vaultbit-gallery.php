@@ -145,7 +145,8 @@ class VaultBit_Gallery {
 
 			// Proxy image through WordPress to keep Google Drive files private
 			$folder_id = sanitize_text_field($atts['folder_id']);
-			$access = VaultBit_API::instance()->create_public_access_token($file_id, $folder_id, 'image');
+			// Long-lived token so cached gallery pages keep working.
+			$access = VaultBit_API::instance()->create_public_access_token($file_id, $folder_id, 'image', DAY_IN_SECONDS);
 			$thumb_url = add_query_arg(
 				array(
 					'id'        => $file_id,

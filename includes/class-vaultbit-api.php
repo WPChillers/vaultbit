@@ -502,20 +502,33 @@ class VaultBit_API {
 	}
 
 	/**
+	 * Maximum lifetime allowed for a public access token of a given scope.
+	 *
+	 * @param string $scope Capability scope.
+	 * @return int Seconds.
+	 */
+	private function get_max_token_ttl($scope) {
+		// Gallery images are embedded in page HTML, so they must survive page caches.
+		return 'image' === $scope ? DAY_IN_SECONDS : HOUR_IN_SECONDS;
+	}
+
+	/**
 	 * Create a short-lived URL capability for a file or folder already returned by Drive.
 	 *
 	 * @param string $id     Drive file or folder ID.
 	 * @param string $root   Configured root folder ID.
 	 * @param string $scope  Capability scope.
+	 * @param int    $ttl    Lifetime in seconds, clamped to the scope maximum.
 	 * @return string|false
 	 */
-	public function create_public_access_token($id, $root, $scope) {
+	public function create_public_access_token($id, $root, $scope, $ttl = HOUR_IN_SECONDS) {
 		if (! $this->is_valid_drive_id($id) || ! $this->is_valid_drive_id($root)
 			|| ! in_array($scope, array('folder', 'image', 'download'), true)) {
 			return false;
 		}
 
-		$expires = time() + HOUR_IN_SECONDS;
+		$ttl = max(MINUTE_IN_SECONDS, min((int) $ttl, $this->get_max_token_ttl($scope)));
+		$expires = time() + $ttl;
 		$payload = implode('|', array($scope, $root, $id, $expires));
 		$signature = hash_hmac('sha256', $payload, wp_salt('auth'));
 
@@ -533,12 +546,13 @@ class VaultBit_API {
 	 */
 	private function verify_public_access_token($token, $id, $root, $scope) {
 		if (! $this->is_valid_drive_id($id) || ! $this->is_valid_drive_id($root)
+			|| ! in_array($scope, array('folder', 'image', 'download'), true)
 			|| ! is_string($token) || ! preg_match('/^([0-9]{10})\.([a-f0-9]{64})$/D', $token, $matches)) {
 			return false;
 		}
 
 		$expires = (int) $matches[1];
-		if ($expires < time() || $expires > time() + HOUR_IN_SECONDS + 5) {
+		if ($expires < time() || $expires > time() + $this->get_max_token_ttl($scope) + 5) {
 			return false;
 		}
 
@@ -901,6 +915,7 @@ class VaultBit_API {
 		}
 
 		header('Content-Type: ' . wp_remote_retrieve_header($response, 'content-type'));
+		header('X-Content-Type-Options: nosniff');
 		header('Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0');
 		header('Pragma: no-cache');
 		header('Expires: 0');
@@ -969,6 +984,7 @@ class VaultBit_API {
 		$body = wp_remote_retrieve_body($response);
 
 		header('Content-Type: ' . wp_remote_retrieve_header($response, 'content-type'));
+		header('X-Content-Type-Options: nosniff');
 		$safe_name = str_replace(array('"', "\r", "\n"), '', $name);
 		header("Content-Disposition: attachment; filename*=UTF-8''" . rawurlencode($safe_name));
 		header('Content-Length: ' . strlen($body));
