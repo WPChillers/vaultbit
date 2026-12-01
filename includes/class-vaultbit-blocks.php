@@ -127,7 +127,7 @@ class VaultBit_Blocks {
 	/**
 	 * Render the Gallery block on the frontend.
 	 *
-	 * Uses the configured Gallery folder to enforce the Free single-folder limit,
+	 * Uses the Gallery folder saved in the settings, so only that folder can be published,
 	 * then delegates rendering to the shortcode handler.
 	 *
 	 * @param array $attributes Block attributes saved in the editor.

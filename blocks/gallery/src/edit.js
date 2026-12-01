@@ -82,7 +82,7 @@ export default function Edit({ setAttributes }) {
 	}, [galleryFolder.id]);
 
 	/**
-	 * Save the selected Gallery folder as the shared Free folder.
+	 * Save the selected folder as the site's Gallery folder setting.
 	 *
 	 * @param {Object} folder - Selected folder object { id, name }
 	 */
