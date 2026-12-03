@@ -8,11 +8,11 @@ import { __ } from '@wordpress/i18n';
  */
 const Header = ({ activePage, onNavigate, displayMode }) => {
 	const tabs = [
-		{ id: 'connect', label: __('Connect', 'vaultbit') },
+		{ id: 'connect', label: __('Connect', 'vaultbit-for-google-drive') },
 		// Only show these tabs in shortcode mode
 		...(displayMode === 'shortcode' ? [
-			{ id: 'gallery', label: __('Gallery', 'vaultbit') },
-			{ id: 'browser', label: __('File Browser', 'vaultbit') },
+			{ id: 'gallery', label: __('Gallery', 'vaultbit-for-google-drive') },
+			{ id: 'browser', label: __('File Browser', 'vaultbit-for-google-drive') },
 		] : []),
 	];
 
@@ -29,14 +29,14 @@ const Header = ({ activePage, onNavigate, displayMode }) => {
 					<div>
 						<div className="vaultbit-admin__brand-title">
 							<h1 className="vb-text-xl vb-font-semibold vb-text-gray-800 vb-m-0">
-								{__('VaultBit for Google Drive', 'vaultbit')}
+								{__('VaultBit for Google Drive', 'vaultbit-for-google-drive')}
 							</h1>
 							<span className="vb-text-xs vb-text-gray-400 vb-bg-gray-100 vb-px-2 vb-py-1 vb-rounded">
 								v{vaultbitAdminData.version}
 							</span>
 						</div>
 						<p className="vaultbit-admin__brand-description">
-							{__('Google Drive integration settings', 'vaultbit')}
+							{__('Google Drive integration settings', 'vaultbit-for-google-drive')}
 						</p>
 					</div>
 				</div>

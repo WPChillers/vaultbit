@@ -321,12 +321,12 @@ class VaultBit_Auth {
 
 		<head>
 			<meta charset="utf-8">
-			<title><?php esc_html_e('VaultBit', 'vaultbit'); ?></title>
+			<title><?php esc_html_e('VaultBit', 'vaultbit-for-google-drive'); ?></title>
 			<?php wp_print_scripts('vaultbit-oauth-popup'); ?>
 		</head>
 
 		<body>
-			<p><?php esc_html_e('Connecting... please wait.', 'vaultbit'); ?></p>
+			<p><?php esc_html_e('Connecting... please wait.', 'vaultbit-for-google-drive'); ?></p>
 		</body>
 
 		</html>
@@ -610,7 +610,7 @@ class VaultBit_Auth {
 			return;
 		}
 		$error = sanitize_text_field(wp_unslash($_GET['vaultbit_error']));
-		echo '<div class="notice notice-error"><p>' . esc_html__('VaultBit: Google authentication failed. Error: ', 'vaultbit') . esc_html($error) . '</p></div>';
+		echo '<div class="notice notice-error"><p>' . esc_html__('VaultBit: Google authentication failed. Error: ', 'vaultbit-for-google-drive') . esc_html($error) . '</p></div>';
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 	}
 }

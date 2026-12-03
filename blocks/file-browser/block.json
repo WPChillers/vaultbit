@@ -12,7 +12,7 @@
 		"google drive",
 		"files"
 	],
-	"textdomain": "vaultbit",
+	"textdomain": "vaultbit-for-google-drive",
 	"editorScript": "file:./build/index.js",
 	"editorStyle": "file:./build/index.css",
 	"attributes": {

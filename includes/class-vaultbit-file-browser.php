@@ -80,11 +80,11 @@ class VaultBit_File_Browser {
 
 		// Show warning if block mode is active (skip if called from block renderer)
 		if ('block' === $display_mode && empty($atts['_from_block'])) {
-			return '<div class="vaultbit-mode-warning">⚠️ ' . esc_html(__('This shortcode is disabled because VaultBit is set to Block mode. Please use the VaultBit File Browser block instead, or switch to Shortcode mode in VaultBit settings.', 'vaultbit')) . '</div>';
+			return '<div class="vaultbit-mode-warning">⚠️ ' . esc_html(__('This shortcode is disabled because VaultBit is set to Block mode. Please use the VaultBit File Browser block instead, or switch to Shortcode mode in VaultBit settings.', 'vaultbit-for-google-drive')) . '</div>';
 		}
 
 		if ('shortcode' !== $display_mode && empty($atts['_from_block'])) {
-			return $this->render_error(__('Select Shortcode mode in VaultBit settings to use this shortcode.', 'vaultbit'));
+			return $this->render_error(__('Select Shortcode mode in VaultBit settings to use this shortcode.', 'vaultbit-for-google-drive'));
 		}
 
 		if ('block' !== $display_mode && ! empty($atts['_from_block'])) {
@@ -95,15 +95,15 @@ class VaultBit_File_Browser {
 		$folder_id = empty($atts['folder_id']) ? $saved_folder_id : sanitize_text_field($atts['folder_id']);
 
 		if (empty($saved_folder_id) || empty($folder_id)) {
-			return $this->render_error(__('Choose a File Browser folder in VaultBit settings first.', 'vaultbit'));
+			return $this->render_error(__('Choose a File Browser folder in VaultBit settings first.', 'vaultbit-for-google-drive'));
 		}
 
 		if ($folder_id !== $saved_folder_id) {
-			return $this->render_error(__('This shortcode can only display the configured File Browser folder.', 'vaultbit'));
+			return $this->render_error(__('This shortcode can only display the configured File Browser folder.', 'vaultbit-for-google-drive'));
 		}
 
 		if (! VaultBit_Auth::instance()->is_connected()) {
-			return $this->render_error(__('Google Drive is not connected.', 'vaultbit'));
+			return $this->render_error(__('Google Drive is not connected.', 'vaultbit-for-google-drive'));
 		}
 
 		$drive = VaultBit_Drive::instance();
@@ -121,7 +121,7 @@ class VaultBit_File_Browser {
 			}
 
 			if (empty($folders)) {
-				return $this->render_error(__('No files found in this folder.', 'vaultbit'));
+				return $this->render_error(__('No files found in this folder.', 'vaultbit-for-google-drive'));
 			}
 		}
 
@@ -147,7 +147,7 @@ class VaultBit_File_Browser {
 		}
 
 		$folder_meta = VaultBit_Drive::instance()->get_file($folder_id);
-		$folder_name = (! is_wp_error($folder_meta) && ! empty($folder_meta['name'])) ? $folder_meta['name'] : __('Home', 'vaultbit');
+		$folder_name = (! is_wp_error($folder_meta) && ! empty($folder_meta['name'])) ? $folder_meta['name'] : __('Home', 'vaultbit-for-google-drive');
 
 		set_transient($cache_key, $folder_name, 30 * DAY_IN_SECONDS);
 
@@ -172,12 +172,12 @@ class VaultBit_File_Browser {
 		// Toolbar
 		echo '<div class="vaultbit-browser__breadcrumb"></div>';
 		echo '<div class="vaultbit-browser__toolbar">';
-		echo '<input type="text" class="vaultbit-browser__search" placeholder="' . esc_attr__('Search files...', 'vaultbit') . '" />';
+		echo '<input type="text" class="vaultbit-browser__search" placeholder="' . esc_attr__('Search files...', 'vaultbit-for-google-drive') . '" />';
 		echo '<div class="vaultbit-browser__view-toggle">';
-		echo '<button class="vaultbit-browser__view-btn vaultbit-browser__view-btn--active" data-view="list" aria-label="' . esc_attr__('List view', 'vaultbit') . '">';
+		echo '<button class="vaultbit-browser__view-btn vaultbit-browser__view-btn--active" data-view="list" aria-label="' . esc_attr__('List view', 'vaultbit-for-google-drive') . '">';
 		echo '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>';
 		echo '</button>';
-		echo '<button class="vaultbit-browser__view-btn" data-view="grid" aria-label="' . esc_attr__('Grid view', 'vaultbit') . '">';
+		echo '<button class="vaultbit-browser__view-btn" data-view="grid" aria-label="' . esc_attr__('Grid view', 'vaultbit-for-google-drive') . '">';
 		echo '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>';
 		echo '</button>';
 		echo '</div>';
@@ -186,10 +186,10 @@ class VaultBit_File_Browser {
 		// List view
 		echo '<div class="vaultbit-browser__list vaultbit-browser__view vaultbit-browser__view--active">';
 		echo '<div class="vaultbit-browser__list-header">';
-		echo '<span>' . esc_html__('Name', 'vaultbit') . '</span>';
-		echo '<span>' . esc_html__('Type', 'vaultbit') . '</span>';
-		echo '<span>' . esc_html__('Size', 'vaultbit') . '</span>';
-		echo '<span>' . esc_html__('Actions', 'vaultbit') . '</span>';
+		echo '<span>' . esc_html__('Name', 'vaultbit-for-google-drive') . '</span>';
+		echo '<span>' . esc_html__('Type', 'vaultbit-for-google-drive') . '</span>';
+		echo '<span>' . esc_html__('Size', 'vaultbit-for-google-drive') . '</span>';
+		echo '<span>' . esc_html__('Actions', 'vaultbit-for-google-drive') . '</span>';
 		echo '</div>';
 
 		foreach ($files as $file) {
@@ -208,12 +208,12 @@ class VaultBit_File_Browser {
 			echo '<span class="vaultbit-browser__file-type">' . esc_html($type) . '</span>';
 			echo '<span class="vaultbit-browser__file-size">' . esc_html($size) . '</span>';
 			echo '<span class="vaultbit-browser__file-actions">';
-			echo '<a href="' . esc_url($view_url) . '" target="_blank" rel="noopener noreferrer" class="vaultbit-browser__btn vaultbit-browser__btn--view" title="' . esc_attr__('Open', 'vaultbit') . '">';
+			echo '<a href="' . esc_url($view_url) . '" target="_blank" rel="noopener noreferrer" class="vaultbit-browser__btn vaultbit-browser__btn--view" title="' . esc_attr__('Open', 'vaultbit-for-google-drive') . '">';
 			echo '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
 			echo '</a>';
 
 			if ('#' !== $dl_url) {
-				echo '<a href="' . esc_url($dl_url) . '" class="vaultbit-browser__btn vaultbit-browser__btn--download" title="' . esc_attr__('Download', 'vaultbit') . '">';
+				echo '<a href="' . esc_url($dl_url) . '" class="vaultbit-browser__btn vaultbit-browser__btn--download" title="' . esc_attr__('Download', 'vaultbit-for-google-drive') . '">';
 				echo '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
 				echo '</a>';
 			}
@@ -239,12 +239,12 @@ class VaultBit_File_Browser {
 			echo '</div>';
 			echo '<div class="vaultbit-browser__grid-name">' . esc_html($file['name']) . '</div>';
 			echo '<div class="vaultbit-browser__grid-actions">';
-			echo '<a href="' . esc_url($view_url) . '" target="_blank" rel="noopener noreferrer" class="vaultbit-browser__btn vaultbit-browser__btn--view" title="' . esc_attr__('Open', 'vaultbit') . '">';
+			echo '<a href="' . esc_url($view_url) . '" target="_blank" rel="noopener noreferrer" class="vaultbit-browser__btn vaultbit-browser__btn--view" title="' . esc_attr__('Open', 'vaultbit-for-google-drive') . '">';
 			echo '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
 			echo '</a>';
 
 			if ('#' !== $dl_url) {
-				echo '<a href="' . esc_url($dl_url) . '" class="vaultbit-browser__btn vaultbit-browser__btn--download" title="' . esc_attr__('Download', 'vaultbit') . '">';
+				echo '<a href="' . esc_url($dl_url) . '" class="vaultbit-browser__btn vaultbit-browser__btn--download" title="' . esc_attr__('Download', 'vaultbit-for-google-drive') . '">';
 				echo '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
 				echo '</a>';
 			}
@@ -302,14 +302,14 @@ class VaultBit_File_Browser {
 	 */
 	private function get_file_type_label($mime) {
 		$types = array(
-			'application/pdf'                                                          => __('PDF', 'vaultbit'),
-			'application/vnd.google-apps.document'                                    => __('Google Doc', 'vaultbit'),
-			'application/vnd.google-apps.spreadsheet'                                 => __('Google Sheet', 'vaultbit'),
-			'application/vnd.google-apps.presentation'                                => __('Google Slides', 'vaultbit'),
-			'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => __('Word', 'vaultbit'),
-			'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'       => __('Excel', 'vaultbit'),
-			'application/vnd.openxmlformats-officedocument.presentationml.presentation' => __('PowerPoint', 'vaultbit'),
-			'application/zip'                                                          => __('ZIP', 'vaultbit'),
+			'application/pdf'                                                          => __('PDF', 'vaultbit-for-google-drive'),
+			'application/vnd.google-apps.document'                                    => __('Google Doc', 'vaultbit-for-google-drive'),
+			'application/vnd.google-apps.spreadsheet'                                 => __('Google Sheet', 'vaultbit-for-google-drive'),
+			'application/vnd.google-apps.presentation'                                => __('Google Slides', 'vaultbit-for-google-drive'),
+			'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => __('Word', 'vaultbit-for-google-drive'),
+			'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'       => __('Excel', 'vaultbit-for-google-drive'),
+			'application/vnd.openxmlformats-officedocument.presentationml.presentation' => __('PowerPoint', 'vaultbit-for-google-drive'),
+			'application/zip'                                                          => __('ZIP', 'vaultbit-for-google-drive'),
 		);
 
 		if (isset($types[$mime])) {
@@ -317,18 +317,18 @@ class VaultBit_File_Browser {
 		}
 
 		if (strpos($mime, 'image/') === 0) {
-			return __('Image', 'vaultbit');
+			return __('Image', 'vaultbit-for-google-drive');
 		}
 
 		if (strpos($mime, 'video/') === 0) {
-			return __('Video', 'vaultbit');
+			return __('Video', 'vaultbit-for-google-drive');
 		}
 
 		if (strpos($mime, 'audio/') === 0) {
-			return __('Audio', 'vaultbit');
+			return __('Audio', 'vaultbit-for-google-drive');
 		}
 
-		return __('File', 'vaultbit');
+		return __('File', 'vaultbit-for-google-drive');
 	}
 
 	/**
@@ -393,7 +393,7 @@ class VaultBit_File_Browser {
 			filemtime(VAULTBIT_PATH . 'public/js/browser.js'),
 			true
 		);
-		wp_set_script_translations('vaultbit-browser', 'vaultbit');
+		wp_set_script_translations('vaultbit-browser', 'vaultbit-for-google-drive');
 
 		wp_localize_script(
 			'vaultbit-browser',

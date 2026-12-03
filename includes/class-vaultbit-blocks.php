@@ -120,7 +120,7 @@ class VaultBit_Blocks {
 		}
 
 		foreach ($block->editor_script_handles as $handle) {
-			wp_set_script_translations($handle, 'vaultbit');
+			wp_set_script_translations($handle, 'vaultbit-for-google-drive');
 		}
 	}
 

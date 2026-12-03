@@ -21,7 +21,7 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 	const [files, setFiles] = useState([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState('');
-	const [history, setHistory] = useState([{ id: 'root', name: __('My Drive', 'vaultbit') }]);
+	const [history, setHistory] = useState([{ id: 'root', name: __('My Drive', 'vaultbit-for-google-drive') }]);
 	const [view, setView] = useState('grid');
 
 	useEffect(() => {
@@ -88,12 +88,12 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 			} catch (err) {
 				if (!isCurrent()) return;
 				console.error('VaultBit: Failed to load folder contents', err);
-				setError(__('Failed to load folder contents. Please try again.', 'vaultbit'));
+				setError(__('Failed to load folder contents. Please try again.', 'vaultbit-for-google-drive'));
 				setFiles([]);
 			}
 		} catch (err) {
 			if (!isCurrent()) return;
-			setError(__('Failed to load folders. Please try again.', 'vaultbit'));
+			setError(__('Failed to load folders. Please try again.', 'vaultbit-for-google-drive'));
 		} finally {
 			if (isCurrent()) {
 				setIsLoading(false);
@@ -169,13 +169,13 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 
 				<div className="vaultbit-folder-browser__actions">
 					<div className="vaultbit-folder-browser__view-toggle">
-						<button onClick={() => saveViewPreference('grid')} className={`vaultbit-folder-browser__view-btn ${view === 'grid' ? 'is-active' : ''}`} title={__('Grid view', 'vaultbit')}>
+						<button onClick={() => saveViewPreference('grid')} className={`vaultbit-folder-browser__view-btn ${view === 'grid' ? 'is-active' : ''}`} title={__('Grid view', 'vaultbit-for-google-drive')}>
 							<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
 								<rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
 								<rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" />
 							</svg>
 						</button>
-						<button onClick={() => saveViewPreference('list')} className={`vaultbit-folder-browser__view-btn ${view === 'list' ? 'is-active' : ''}`} title={__('List view', 'vaultbit')}>
+						<button onClick={() => saveViewPreference('list')} className={`vaultbit-folder-browser__view-btn ${view === 'list' ? 'is-active' : ''}`} title={__('List view', 'vaultbit-for-google-drive')}>
 							<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
 								<line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" />
 								<line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" />
@@ -184,13 +184,13 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 						</button>
 					</div>
 					{onCancel && (
-						<button onClick={onCancel} className="vaultbit-folder-browser__cancel-btn">{__('Cancel', 'vaultbit')}</button>
+						<button onClick={onCancel} className="vaultbit-folder-browser__cancel-btn">{__('Cancel', 'vaultbit-for-google-drive')}</button>
 					)}
 				</div>
 			</div>
 
 			<div className="vaultbit-folder-browser__content">
-				{isLoading && <div className="vaultbit-folder-browser__state"><span>{__('Loading...', 'vaultbit')}</span></div>}
+				{isLoading && <div className="vaultbit-folder-browser__state"><span>{__('Loading...', 'vaultbit-for-google-drive')}</span></div>}
 				{error && <div className="vaultbit-folder-browser__state is-error">{error}</div>}
 				{isEmpty && (
 					<div className="vaultbit-folder-browser__state">
@@ -198,7 +198,7 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 							<path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" fill="#9ca3af" />
 							<rect x="2" y="8" width="20" height="12" rx="2" fill="#e5e7eb" />
 						</svg>
-						<span>{__('This folder is empty.', 'vaultbit')}</span>
+						<span>{__('This folder is empty.', 'vaultbit-for-google-drive')}</span>
 					</div>
 				)}
 
@@ -248,7 +248,7 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 											<rect x="2" y="8" width="20" height="12" rx="2" fill="#fbbf24" />
 										</svg>
 										<span className="vaultbit-folder-browser__item-name">{folder.name}</span>
-										{selected === folder.id && <span className="vaultbit-folder-browser__item-check">{__('✓ Selected', 'vaultbit')}</span>}
+										{selected === folder.id && <span className="vaultbit-folder-browser__item-check">{__('✓ Selected', 'vaultbit-for-google-drive')}</span>}
 									</div>
 								))}
 								{files.map((file) => {
@@ -270,14 +270,14 @@ const FolderBrowser = ({ onSelect, onCancel, selected }) => {
 			</div>
 
 			<div className="vaultbit-folder-browser__footer">
-				<span>{__('Choose this folder as the File Browser root.', 'vaultbit')}</span>
+				<span>{__('Choose this folder as the File Browser root.', 'vaultbit-for-google-drive')}</span>
 				<button
 					type="button"
 					className="vaultbit-folder-browser__select-btn"
 					disabled={currentFolder().id === 'root'}
 					onClick={() => onSelect(currentFolder())}
 				>
-					{__('Use this folder', 'vaultbit')}
+					{__('Use this folder', 'vaultbit-for-google-drive')}
 				</button>
 			</div>
 		</div>

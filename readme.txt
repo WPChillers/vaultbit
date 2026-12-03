@@ -39,7 +39,7 @@ VaultBit uses your own Google Cloud credentials. Your Client ID and Client Secre
 
 **Privacy and security:**
 
-VaultBit uses Google OAuth 2.0 with your own Google Cloud credentials. Your credentials and tokens are stored in your WordPress database and are sent only to Google. No services other than Google are involved. VaultBit does not copy your Drive files to your server and never changes or shares them.
+VaultBit uses Google OAuth 2.0 with your own Google Cloud credentials. Your credentials and tokens are stored in your WordPress database and are sent only to Google. No services other than Google are involved. VaultBit does not store copies of your Drive files on your server. It never edits or deletes your Drive files and never changes their sharing settings in Google Drive. Files inside the folders you select are shown on your site, where visitors can view and download them.
 
 == External services ==
 
@@ -84,7 +84,7 @@ The admin app and the blocks use `@wordpress/scripts` (webpack). For development
 
 == Installation ==
 
-1. Upload the `vaultbit` folder to the `/wp-content/plugins/` directory, or install the plugin from the WordPress plugin directory.
+1. Upload the plugin folder to the `/wp-content/plugins/` directory, or install the plugin from the WordPress plugin directory.
 2. Activate the plugin through the **Plugins** menu in WordPress.
 3. Go to **VaultBit** in the WordPress admin menu.
 4. Follow the Connect page instructions to set up your Google Cloud credentials.
@@ -96,7 +96,7 @@ The admin app and the blocks use `@wordpress/scripts` (webpack). For development
 
 = Is my Google account data safe? =
 
-Yes. VaultBit uses your own Google Cloud credentials. Your Client ID, Client Secret and tokens are stored only in your WordPress database and are sent only to Google. VaultBit requests read-only access to your Drive and never changes, deletes or shares your files.
+Yes. VaultBit uses your own Google Cloud credentials. Your Client ID, Client Secret and tokens are stored only in your WordPress database and are sent only to Google. VaultBit requests read-only access to your Drive. It never edits or deletes your files and never changes their sharing settings in Google Drive. Keep in mind that files inside the Gallery and File Browser folders you select are public on your site: visitors can view and download them.
 
 = Do I need a Google Cloud account? =
 
@@ -138,7 +138,7 @@ Only Google services. See the **External services** section above for details, i
 == Changelog ==
 
 = 1.1.1 =
-* Changed: Plugin renamed to VaultBit for Google Drive, with slug and text domain `vaultbit`
+* Changed: Plugin renamed to VaultBit for Google Drive, with text domain `vaultbit-for-google-drive`
 * Security: Public image, folder and download endpoints now require a signed access link bound to the file, the selected folder and the request type
 * Security: Public endpoints only allow files inside the folders selected in the plugin settings
 * Security: Added the X-Content-Type-Options nosniff header to proxied images and downloads

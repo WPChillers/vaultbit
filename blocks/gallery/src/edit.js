@@ -36,7 +36,7 @@ export default function Edit({ setAttributes }) {
 			})
 			.catch((error) => {
 				console.error('VaultBit: Failed to load the configured gallery folder', error);
-				setFolderSaveError(error.message || __('Unable to load the configured Gallery folder.', 'vaultbit'));
+				setFolderSaveError(error.message || __('Unable to load the configured Gallery folder.', 'vaultbit-for-google-drive'));
 			})
 			.finally(() => {
 				setSettingsLoading(false);
@@ -107,7 +107,7 @@ export default function Edit({ setAttributes }) {
 			setBrowsing(false);
 		} catch (error) {
 			console.error('VaultBit: Failed to save the gallery folder', error);
-			setFolderSaveError(error.message || __('Unable to save the Gallery folder. Please try again.', 'vaultbit'));
+			setFolderSaveError(error.message || __('Unable to save the Gallery folder. Please try again.', 'vaultbit-for-google-drive'));
 		} finally {
 			setSavingFolder(false);
 		}
@@ -128,7 +128,7 @@ export default function Edit({ setAttributes }) {
 		return (
 			<div {...blockProps}>
 				<div className="vaultbit-block-header">
-					{__('📷 VaultBit Gallery', 'vaultbit')}
+					{__('📷 VaultBit Gallery', 'vaultbit-for-google-drive')}
 				</div>
 				<div className="vaultbit-block-browser-wrap">
 					{folderSaveError && (
@@ -158,7 +158,7 @@ export default function Edit({ setAttributes }) {
 				{ /* Header */}
 				<div className="vaultbit-block-preview__header">
 					<span className="vaultbit-block-preview__folder-name">
-						{__('📷 VaultBit Gallery', 'vaultbit')} &nbsp;/&nbsp; 📁 {galleryFolder.name}
+						{__('📷 VaultBit Gallery', 'vaultbit-for-google-drive')} &nbsp;/&nbsp; 📁 {galleryFolder.name}
 					</span>
 					<Button
 						variant="tertiary"
@@ -166,7 +166,7 @@ export default function Edit({ setAttributes }) {
 							setBrowsing(true);
 						}}
 					>
-						{__('Change Folder', 'vaultbit')}
+						{__('Change Folder', 'vaultbit-for-google-drive')}
 					</Button>
 				</div>
 
@@ -179,7 +179,7 @@ export default function Edit({ setAttributes }) {
 
 				{!loading && previewError && (
 					<div className="vaultbit-block-preview__empty" role="alert">
-						{__('Unable to load this gallery preview. Please try again.', 'vaultbit')}
+						{__('Unable to load this gallery preview. Please try again.', 'vaultbit-for-google-drive')}
 					</div>
 				)}
 
@@ -204,7 +204,7 @@ export default function Edit({ setAttributes }) {
 				{ /* Empty state */}
 				{!loading && !previewError && images.length === 0 && (
 					<div className="vaultbit-block-preview__empty">
-						{__('No images found in this folder.', 'vaultbit')}
+						{__('No images found in this folder.', 'vaultbit-for-google-drive')}
 					</div>
 				)}
 			</div>

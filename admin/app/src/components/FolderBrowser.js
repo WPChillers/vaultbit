@@ -21,7 +21,7 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 	const [files, setFiles] = useState([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState('');
-	const [history, setHistory] = useState([{ id: 'root', name: __('My Drive', 'vaultbit') }]);
+	const [history, setHistory] = useState([{ id: 'root', name: __('My Drive', 'vaultbit-for-google-drive') }]);
 	const [view, setView] = useState('grid');
 
 	useEffect(() => {
@@ -96,7 +96,7 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 				);
 				const data = await response.json();
 				if (!response.ok) {
-					throw new Error(data.message || __('Failed to load folders. Please try again.', 'vaultbit'));
+					throw new Error(data.message || __('Failed to load folders. Please try again.', 'vaultbit-for-google-drive'));
 				}
 				setFolders(data.folders || []);
 				setFiles(data.files || []);
@@ -109,7 +109,7 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 					).then(async (response) => {
 						const data = await response.json();
 						if (!response.ok) {
-							throw new Error(data.message || __('Failed to load folders. Please try again.', 'vaultbit'));
+							throw new Error(data.message || __('Failed to load folders. Please try again.', 'vaultbit-for-google-drive'));
 						}
 						return data;
 					}),
@@ -119,7 +119,7 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 					).then(async (response) => {
 						const data = await response.json();
 						if (!response.ok) {
-							throw new Error(data.message || __('Failed to load folder images. Please try again.', 'vaultbit'));
+							throw new Error(data.message || __('Failed to load folder images. Please try again.', 'vaultbit-for-google-drive'));
 						}
 						return data;
 					}),
@@ -134,13 +134,13 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 				);
 				const data = await response.json();
 				if (!response.ok) {
-					throw new Error(data.message || __('Failed to load folders. Please try again.', 'vaultbit'));
+					throw new Error(data.message || __('Failed to load folders. Please try again.', 'vaultbit-for-google-drive'));
 				}
 				setFolders(data.folders || []);
 				setFiles([]);
 			}
 		} catch (err) {
-			setError(__('Failed to load folders. Please try again.', 'vaultbit'));
+			setError(__('Failed to load folders. Please try again.', 'vaultbit-for-google-drive'));
 		} finally {
 			setIsLoading(false);
 		}
@@ -234,7 +234,7 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 					<button
 						onClick={() => saveViewPreference('grid')}
 						className={`vb-w-7 vb-h-7 vb-flex vb-items-center vb-justify-center vb-rounded vb-border-0 vb-cursor-pointer ${view === 'grid' ? 'vb-bg-blue-600 vb-text-white' : 'vb-bg-white vb-text-gray-400 vb-border vb-border-gray-200'}`}
-						title={__('Grid view', 'vaultbit')}
+						title={__('Grid view', 'vaultbit-for-google-drive')}
 					>
 						<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
 							<rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" />
@@ -244,7 +244,7 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 					<button
 						onClick={() => saveViewPreference('list')}
 						className={`vb-w-7 vb-h-7 vb-flex vb-items-center vb-justify-center vb-rounded vb-border-0 vb-cursor-pointer ${view === 'list' ? 'vb-bg-blue-600 vb-text-white' : 'vb-bg-white vb-text-gray-400 vb-border vb-border-gray-200'}`}
-						title={__('List view', 'vaultbit')}
+						title={__('List view', 'vaultbit-for-google-drive')}
 					>
 						<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
 							<line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" />
@@ -260,7 +260,7 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 
 				{isLoading && (
 					<div className="vb-flex vb-items-center vb-justify-center vb-py-10">
-						<span className="vb-text-gray-400 vb-text-sm">{__('Loading...', 'vaultbit')}</span>
+						<span className="vb-text-gray-400 vb-text-sm">{__('Loading...', 'vaultbit-for-google-drive')}</span>
 					</div>
 				)}
 
@@ -274,8 +274,8 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 							<path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" fill="#9ca3af" />
 							<rect x="2" y="8" width="20" height="12" rx="2" fill="#e5e7eb" />
 						</svg>
-						<span className="vb-text-gray-400 vb-text-sm">{__('This folder has no sub-folders.', 'vaultbit')}</span>
-						<span className="vb-text-gray-400 vb-text-xs">{__('You can select this folder using the button above.', 'vaultbit')}</span>
+						<span className="vb-text-gray-400 vb-text-sm">{__('This folder has no sub-folders.', 'vaultbit-for-google-drive')}</span>
+						<span className="vb-text-gray-400 vb-text-xs">{__('You can select this folder using the button above.', 'vaultbit-for-google-drive')}</span>
 					</div>
 				)}
 
@@ -344,7 +344,7 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 											<span className="vb-text-sm vb-text-gray-700 vb-truncate">{folder.name}</span>
 										</div>
 										{selected === folder.id && (
-											<span className="vb-text-xs vb-text-blue-600 vb-ml-2 vb-shrink-0">{__('✓ Selected', 'vaultbit')}</span>
+											<span className="vb-text-xs vb-text-blue-600 vb-ml-2 vb-shrink-0">{__('✓ Selected', 'vaultbit-for-google-drive')}</span>
 										)}
 									</div>
 								))}
@@ -379,7 +379,7 @@ const FolderBrowser = ({ onSelect, selected, showFiles = false, showImages = fal
 			{ /* Helper text */}
 			<div className="vb-px-4 vb-py-2 vb-bg-gray-50 vb-border-t vb-border-gray-200">
 				<span className="vb-text-xs vb-text-gray-400">
-					{__('Single click to select • Double click to open', 'vaultbit')}
+					{__('Single click to select • Double click to open', 'vaultbit-for-google-drive')}
 				</span>
 			</div>
 		</div>
